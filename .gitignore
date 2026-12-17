@@ -1,0 +1,6 @@
+appsettings.Development.json
+appsettings.Production.json
+.env
+bin/
+obj/
+.vs/
