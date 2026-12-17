@@ -43,17 +43,16 @@ public class Startup {
 
 
             builder.AddMultiTenancy()
-#if !RELEASE
+
                 .WithTenantDatabaseUpdater()
-#endif
+
                 .WithHostDatabaseConnectionString(Configuration.GetConnectionString("ConnectionString"))
 #if EASYTEST
                 .WithHostDatabaseConnectionString(Configuration.GetConnectionString("EasyTestConnectionString"))
 #endif
                 .WithMultiTenancyModelDifferenceStore(options => {
-#if !RELEASE
+
                     options.UseTenantSpecificModel = false;
-#endif
                 })
                 .WithTenantResolver<TenantByEmailResolver>();
 
@@ -89,15 +88,11 @@ public class Startup {
             builder.AddBuildStep(application => {
                 application.ApplicationName = "SetupApplication.FarosAPI";
                 application.CheckCompatibilityType = DevExpress.ExpressApp.CheckCompatibilityType.DatabaseSchema;
-#if DEBUG
-                if(System.Diagnostics.Debugger.IsAttached && application.CheckCompatibilityType == CheckCompatibilityType.DatabaseSchema) {
-                    application.DatabaseUpdateMode = DatabaseUpdateMode.UpdateDatabaseAlways;
-                    application.DatabaseVersionMismatch += (s, e) => {
-                        e.Updater.Update();
-                        e.Handled = true;
-                    };
-                }
-#endif
+                application.DatabaseUpdateMode = DatabaseUpdateMode.UpdateDatabaseAlways;
+                application.DatabaseVersionMismatch += (s, e) => {
+                    e.Updater.Update();
+                    e.Handled = true;
+                };
             });
         }, Configuration);
 
