@@ -24,6 +24,14 @@ public sealed class FarosAPIModule : ModuleBase {
         //
         RequiredModuleTypes.Add(typeof(DevExpress.ExpressApp.SystemModule.SystemModule));
         RequiredModuleTypes.Add(typeof(DevExpress.ExpressApp.Security.SecurityModule));
+
+        RequiredModuleTypes.Add(typeof(DevExpress.ExpressApp.SystemModule.SystemModule));
+        RequiredModuleTypes.Add(typeof(DevExpress.ExpressApp.Security.SecurityModule));
+
+        AdditionalExportedTypes.Add(typeof(FarosAPI.WebApi.Common.Entities.DocumentSequence));
+        AdditionalExportedTypes.Add(typeof(FarosAPI.WebApi.Modules.COMPANIES.Entities.Company));
+        AdditionalExportedTypes.Add(typeof(FarosAPI.WebApi.Modules.COMPANIES.Entities.CompanyContact));
+        AdditionalExportedTypes.Add(typeof(FarosAPI.WebApi.Modules.SHIPS.Entities.Ship));
     }
     public override IEnumerable<ModuleUpdater> GetModuleUpdaters(IObjectSpace objectSpace, Version versionFromDB) {
         ModuleUpdater updater = new DatabaseUpdate.Updater(objectSpace, versionFromDB);
