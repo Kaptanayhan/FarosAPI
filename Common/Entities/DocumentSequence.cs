@@ -1,7 +1,11 @@
-﻿using DevExpress.Persistent.Base;
+﻿using DevExpress.ExpressApp;
+using DevExpress.Persistent.Base;
 using DevExpress.Persistent.Validation;
 using DevExpress.Xpo;
+using DevExpress.Xpo.Metadata;
+using FarosAPI.WebApi.Common.Attributes;
 using System;
+using System.Linq;
 
 namespace FarosAPI.WebApi.Common.Entities;
 [DefaultClassOptions]
@@ -36,7 +40,7 @@ public class DocumentSequence : CoreEntity
         set => SetPropertyValue(nameof(TargetTypeName), ref _targetTypeName, value);
     }
 
-    // Numaranın yazılacağı property adı. Örn: "RefCode", "DocumentNo", "CertificateNo"
+    // Sabit: RefCode
     private string _targetProperty;
     [Size(100)]
     [RuleRequiredField("DocumentSequence_TargetPropertyRequired", DefaultContexts.Save,
@@ -84,12 +88,14 @@ public class DocumentSequence : CoreEntity
         get => _lastResetYear;
         set => SetPropertyValue(nameof(LastResetYear), ref _lastResetYear, value);
     }
+
     private bool _yearAfterNumber;
     public bool YearAfterNumber
     {
         get => _yearAfterNumber;
         set => SetPropertyValue(nameof(YearAfterNumber), ref _yearAfterNumber, value);
     }
+
     private string _prefixTemplate;
     [Size(100)]
     public string PrefixTemplate
@@ -143,6 +149,7 @@ public class DocumentSequence : CoreEntity
     public override void AfterConstruction()
     {
         base.AfterConstruction();
+        TargetProperty = RefCodeConfigResolver.TargetPropertyName;
         CurrentNumber = 1;
         NumberPadding = 5;
         IncludeYear = true;
@@ -150,5 +157,91 @@ public class DocumentSequence : CoreEntity
         LastResetYear = DateTime.UtcNow.Year;
         WrapSuffixInParentheses = true;
         SecurityHashLength = SecurityHashLength.None;
+    }
+
+    protected override void OnSaving()
+    {
+        if (!IsDeleted)
+            ValidateRefCodeConfiguration();
+
+        base.OnSaving();
+    }
+
+    private void ValidateRefCodeConfiguration()
+    {
+        if (CurrentNumber < 0)
+            throw new UserFriendlyException("Sayaç değeri (CurrentNumber) 0'dan küçük olamaz.");
+
+        if (NumberPadding < 0 || NumberPadding > 20)
+            throw new UserFriendlyException("Basamak sayısı (NumberPadding) 0 ile 20 arasında olmalıdır.");
+
+        if (!Enum.IsDefined(typeof(SecurityHashLength), SecurityHashLength))
+            throw new UserFriendlyException("Geçersiz SecurityHashLength değeri.");
+
+        if (string.IsNullOrWhiteSpace(TargetTypeName) || string.IsNullOrWhiteSpace(TargetProperty))
+            return;
+
+        if (!string.Equals(TargetProperty, RefCodeConfigResolver.TargetPropertyName, StringComparison.Ordinal))
+            throw new UserFriendlyException(
+                $"TargetProperty yalnızca '{RefCodeConfigResolver.TargetPropertyName}' olabilir.");
+
+        var configuredClasses = Session.Dictionary.Classes
+            .Cast<XPClassInfo>()
+            .Where(c =>
+                c.IsPersistent
+                && !c.IsAbstract
+                && c.ClassType != null
+                && RefCodeConfigResolver.IsConfiguredEntity(c.ClassType))
+            .ToList();
+
+        var configuredTypes = configuredClasses.Select(c => c.ClassType).ToList();
+
+        var matches = configuredClasses
+            .Where(c =>
+                string.Equals(c.ClassType.FullName, TargetTypeName, StringComparison.Ordinal)
+                || string.Equals(c.ClassType.Name, TargetTypeName, StringComparison.Ordinal))
+            .ToList();
+
+        if (matches.Count == 0)
+            throw new UserFriendlyException(
+                $"'{TargetTypeName}' numaratör tanımlı ([RefCodeConfig]) geçerli bir entity değil.");
+
+        if (matches.Count > 1)
+            throw new UserFriendlyException(
+                $"'{TargetTypeName}' birden fazla modülde bulunuyor; FullName kullanılmalıdır.");
+
+        var targetClass = matches[0];
+        var canonicalName = RefCodeConfigResolver.GetCanonicalTargetTypeName(targetClass.ClassType, configuredTypes);
+        if (!string.Equals(TargetTypeName, canonicalName, StringComparison.Ordinal))
+            throw new UserFriendlyException($"TargetTypeName tam olarak '{canonicalName}' olmalıdır.");
+
+        var config = RefCodeConfigResolver.GetConfig(targetClass.ClassType)!;
+        RefCodeConfigResolver.ValidateTargetProperty(targetClass);
+
+        if (!string.IsNullOrWhiteSpace(DynamicPrefixField))
+        {
+            var expected = config.DynamicPrefixField?.Trim();
+            if (string.IsNullOrEmpty(expected)
+                || !string.Equals(DynamicPrefixField, expected, StringComparison.Ordinal))
+            {
+                throw new UserFriendlyException(
+                    $"'{canonicalName}' için geçersiz DynamicPrefixField: '{DynamicPrefixField}'.");
+            }
+
+            RefCodeConfigResolver.ValidateFieldPath(targetClass, DynamicPrefixField, nameof(DynamicPrefixField));
+        }
+
+        if (!string.IsNullOrWhiteSpace(DynamicSuffixField))
+        {
+            var expected = config.DynamicSuffixField?.Trim();
+            if (string.IsNullOrEmpty(expected)
+                || !string.Equals(DynamicSuffixField, expected, StringComparison.Ordinal))
+            {
+                throw new UserFriendlyException(
+                    $"'{canonicalName}' için geçersiz DynamicSuffixField: '{DynamicSuffixField}'.");
+            }
+
+            RefCodeConfigResolver.ValidateFieldPath(targetClass, DynamicSuffixField, nameof(DynamicSuffixField));
+        }
     }
 }

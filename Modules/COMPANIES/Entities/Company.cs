@@ -1,6 +1,7 @@
 ﻿using DevExpress.Persistent.Base;
 using DevExpress.Xpo;
 using FarosAPI.WebApi.BusinessObjects;
+using FarosAPI.WebApi.Common.Attributes;
 using FarosAPI.WebApi.Common.Entities;
 using FarosAPI.WebApi.Modules.SHIPS.Entities;
 using System;
@@ -10,6 +11,13 @@ using System;
 namespace FarosAPI.WebApi.Modules.COMPANIES.Entities;
 
 [DefaultClassOptions]
+[RefCodeConfig(
+    DefaultPrefixTemplate = "CMP", // [SERBEST] İlk açılışta gelen varsayılan önek (çarktan sonradan değiştirilebilir). Örn: "CMP"
+    DefaultSuffixTemplate = "", // [SERBEST] İlk açılışta gelen varsayılan sonek (yoksa "" bırak, çarktan da eklenebilir)
+    DefaultNumberPadding = 5,   // [SAYI] Varsayılan basamak sayısı (5 => 00001). Min 0, max 20
+    DynamicPrefixField = "",    // [TEKNİK] Dinamik önek alınacak gerçek kolon (örn: "City.Code" veya "Status"). Kullanmayacaksan "" bırak
+    DynamicSuffixField = ""   // [TEKNİK] Dinamik sonek alınacak gerçek kolon (örn: "Type"). Kullanmayacaksan "" bırak
+)]
 public class Company : CoreEntity
 {
     public Company(Session session) : base(session) { }
