@@ -1,21 +1,23 @@
-﻿using DevExpress.ExpressApp.Security;
-using DevExpress.Persistent.Base;
+﻿using DevExpress.ExpressApp;
+using DevExpress.ExpressApp.ApplicationBuilder;
+using DevExpress.ExpressApp.MultiTenancy;
+using DevExpress.ExpressApp.Security;
+using DevExpress.ExpressApp.Security.Authentication.ClientServer;
+using DevExpress.ExpressApp.WebApi.Services;
 using DevExpress.ExpressApp.Xpo;
+using DevExpress.Persistent.Base;
 using DevExpress.Persistent.BaseImpl.PermissionPolicy;
-using System.Text;
+using FarosAPI.WebApi.Common;
+using FarosAPI.WebApi.JWT;
+using FarosAPI.WebApi.Modules.COMPANIES;
+using FarosAPI.WebApi.Modules.SHIPS;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.OData;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
-using DevExpress.ExpressApp.WebApi.Services;
-using Microsoft.AspNetCore.OData;
-using FarosAPI.WebApi.JWT;
-using DevExpress.ExpressApp.Security.Authentication.ClientServer;
-using DevExpress.ExpressApp.MultiTenancy;
-using Microsoft.Extensions.DependencyInjection;
-using DevExpress.ExpressApp;
-using DevExpress.ExpressApp.ApplicationBuilder;
-
+using System.Text;
 namespace FarosAPI.WebApi;
 
 public class Startup {
@@ -36,6 +38,9 @@ public class Startup {
             builder.ConfigureOptions(options => {
                 // Make your business objects available in the Web API and generate the GET, POST, PUT, and DELETE HTTP methods for it.
                 // options.BusinessObject<YourBusinessObject>();
+                options.AddCommonModule();
+                options.AddShipsModule();
+                options.AddCompaniesModule();
             });
 
             builder.Modules

@@ -26,4 +26,33 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
     <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="6.9.0" />
   </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Common\Constants\" />
+    <Folder Include="Common\Enums\" />
+    <Folder Include="Common\Interfaces\" />
+    <Folder Include="Common\Helpers\" />
+    <Folder Include="Common\Lookups\" />
+    <Folder Include="Core\Auth\" />
+    <Folder Include="Core\MultiTenancy\" />
+    <Folder Include="Core\Exceptions\" />
+    <Folder Include="Core\Responses\" />
+    <Folder Include="HostAdmin\Data\" />
+    <Folder Include="HostAdmin\Models\" />
+    <Folder Include="HostAdmin\Dtos\" />
+    <Folder Include="HostAdmin\Controllers\" />
+    <Folder Include="HostAdmin\Services\" />
+    <Folder Include="Modules\COMPANIES\Dtos\" />
+    <Folder Include="Modules\COMPANIES\Engines\" />
+    <Folder Include="Modules\COMPANIES\Controllers\" />
+    <Folder Include="Modules\COMPANIES\Services\" />
+    <Folder Include="Modules\DRAFTMODULE\Controllers\" />
+    <Folder Include="Modules\DRAFTMODULE\Dtos\" />
+    <Folder Include="Modules\DRAFTMODULE\Engines\" />
+    <Folder Include="Modules\DRAFTMODULE\Entities\" />
+    <Folder Include="Modules\DRAFTMODULE\Services\" />
+    <Folder Include="Modules\SHIPS\Controllers\" />
+    <Folder Include="Modules\SHIPS\Dtos\" />
+    <Folder Include="Modules\SHIPS\Engines\" />
+    <Folder Include="Modules\SHIPS\Services\" />
+  </ItemGroup>
 </Project>
