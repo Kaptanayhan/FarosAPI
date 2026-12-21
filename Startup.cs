@@ -57,7 +57,10 @@ public class Startup {
 
                 .WithTenantDatabaseUpdater()
                 .WithCustomTenantType<CustomTenant>()
-                .WithSharedBusinessObjects(typeof(ModuleDefinition),typeof(MenuItemDefinition))
+                .WithSharedBusinessObjects(
+    typeof(ModuleDefinition),
+    typeof(MenuItemDefinition),
+    typeof(HostGoogleCredential))
 
                 .WithHostDatabaseConnectionString(Configuration.GetConnectionString("ConnectionString"))
 #if EASYTEST
