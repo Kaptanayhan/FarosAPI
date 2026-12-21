@@ -7,10 +7,11 @@ using FarosAPI.WebApi.HostAdmin.Host;
 using FarosAPI.WebApi.HostAdmin.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
+using System.Data.Common;
 using System.Security.Claims;
 using System.Text.Json;
-using System.Security.Claims;
-using DevExpress.Persistent.BaseImpl.PermissionPolicy;
+using System.Text.RegularExpressions;
 
 namespace FarosAPI.WebApi.API.HostAdmin
 {
@@ -19,15 +20,21 @@ namespace FarosAPI.WebApi.API.HostAdmin
     [Route("api/admin")]
     public class HostAdminController : ControllerBase
     {
+        private static readonly Regex ValidDatabaseNameRegex =
+            new(@"^[a-zA-Z0-9_]{1,128}$", RegexOptions.Compiled);
+
         private readonly INonSecuredObjectSpaceFactory _objectSpaceFactory;
         private readonly ITenantProvider _tenantProvider;
+        private readonly IConfiguration _configuration;
 
         public HostAdminController(
             INonSecuredObjectSpaceFactory objectSpaceFactory,
-            ITenantProvider tenantProvider)
+            ITenantProvider tenantProvider,
+            IConfiguration configuration)
         {
             _objectSpaceFactory = objectSpaceFactory;
             _tenantProvider = tenantProvider;
+            _configuration = configuration;
         }
 
         private bool IsHostAdmin()
@@ -107,8 +114,16 @@ namespace FarosAPI.WebApi.API.HostAdmin
             if (os.FirstOrDefault<CustomTenant>(t => t.Name == name) != null)
                 return Conflict(new { Message = "Bu isimde bir tenant zaten mevcut." });
 
+            if (!TryResolveConnectionStringForCreate(name, req, out var connectionString, out var connError, out var isServerConfigError))
+            {
+                return isServerConfigError
+                    ? StatusCode(StatusCodes.Status500InternalServerError, new { Code = "HOST_CONNSTR_MISSING", Message = connError })
+                    : BadRequest(new { Message = connError });
+            }
+
             var tenant = os.CreateObject<CustomTenant>();
             ApplyTenantFields(tenant, req);
+            tenant.ConnectionString = connectionString;
             os.CommitChanges();
 
             return CreatedAtAction(nameof(GetTenant), new { id = tenant.Oid }, MapTenant(tenant));
@@ -118,20 +133,32 @@ namespace FarosAPI.WebApi.API.HostAdmin
         public ActionResult<CustomTenantDto> UpdateTenant(Guid id, [FromBody] CustomTenantUpsertRequest req)
         {
             if (!IsHostAdmin()) return ForbiddenHostOnly();
+            if (req == null)
+                return BadRequest(new { Message = "Geçersiz istek gövdesi." });
 
             using var os = CreateHostObjectSpace<CustomTenant>();
             var tenant = os.GetObjectByKey<CustomTenant>(id);
             if (tenant == null) return NotFound();
 
-            if (!string.IsNullOrWhiteSpace(req?.Name))
+            var effectiveName = tenant.Name;
+            if (!string.IsNullOrWhiteSpace(req.Name))
             {
                 var name = req.Name.Trim();
                 var exists = os.FirstOrDefault<CustomTenant>(t => t.Name == name && t.Oid != id);
                 if (exists != null)
                     return Conflict(new { Message = "Bu isimde başka bir tenant zaten mevcut." });
+                effectiveName = name;
+            }
+
+            if (!TryResolveConnectionStringForUpdate(effectiveName, tenant.ConnectionString, req, out var connectionString, out var connError, out var isServerConfigError))
+            {
+                return isServerConfigError
+                    ? StatusCode(StatusCodes.Status500InternalServerError, new { Code = "HOST_CONNSTR_MISSING", Message = connError })
+                    : BadRequest(new { Message = connError });
             }
 
             ApplyTenantFields(tenant, req);
+            tenant.ConnectionString = connectionString;
             os.CommitChanges();
 
             return Ok(MapTenant(tenant));
@@ -171,6 +198,8 @@ namespace FarosAPI.WebApi.API.HostAdmin
             [FromBody] TenantModuleSubscriptionRequest req)
         {
             if (!IsHostAdmin()) return ForbiddenHostOnly();
+            if (req == null)
+                return BadRequest(new { Message = "Geçersiz istek gövdesi." });
 
             using var os = CreateHostObjectSpace<CustomTenant>();
             var tenant = os.GetObjectByKey<CustomTenant>(tenantId);
@@ -199,6 +228,8 @@ namespace FarosAPI.WebApi.API.HostAdmin
             [FromBody] TenantModuleSubscriptionRequest req)
         {
             if (!IsHostAdmin()) return ForbiddenHostOnly();
+            if (req == null)
+                return BadRequest(new { Message = "Geçersiz istek gövdesi." });
 
             using var os = CreateHostObjectSpace<TenantModuleSubscription>();
             var sub = os.GetObjectByKey<TenantModuleSubscription>(subscriptionId);
@@ -287,12 +318,14 @@ namespace FarosAPI.WebApi.API.HostAdmin
         public ActionResult<ModuleDefinitionDto> UpdateModule(Guid id, [FromBody] ModuleDefinitionUpsertRequest req)
         {
             if (!IsHostAdmin()) return ForbiddenHostOnly();
+            if (req == null)
+                return BadRequest(new { Message = "Geçersiz istek gövdesi." });
 
             using var os = CreateHostObjectSpace<ModuleDefinition>();
             var module = os.GetObjectByKey<ModuleDefinition>(id);
             if (module == null) return NotFound();
 
-            if (!string.IsNullOrWhiteSpace(req?.Code))
+            if (!string.IsNullOrWhiteSpace(req.Code))
             {
                 var code = req.Code.Trim().ToUpperInvariant();
                 if (os.FirstOrDefault<ModuleDefinition>(m => m.Code == code && m.Oid != id) != null)
@@ -300,7 +333,7 @@ namespace FarosAPI.WebApi.API.HostAdmin
                 module.Code = code;
             }
 
-            if (!string.IsNullOrWhiteSpace(req?.Name))
+            if (!string.IsNullOrWhiteSpace(req.Name))
                 module.Name = req.Name.Trim();
 
             module.IsActive = req.IsActive;
@@ -390,6 +423,8 @@ namespace FarosAPI.WebApi.API.HostAdmin
         public ActionResult<MenuItemDefinitionDto> UpdateMenuItem(Guid id, [FromBody] MenuItemDefinitionUpsertRequest req)
         {
             if (!IsHostAdmin()) return ForbiddenHostOnly();
+            if (req == null)
+                return BadRequest(new { Message = "Geçersiz istek gövdesi." });
 
             using var os = CreateHostObjectSpace<MenuItemDefinition>();
             var item = os.GetObjectByKey<MenuItemDefinition>(id);
@@ -484,6 +519,8 @@ namespace FarosAPI.WebApi.API.HostAdmin
         public ActionResult<HostGoogleCredentialDto> UpdateGoogleCredential(Guid id, [FromBody] HostGoogleCredentialUpsertRequest req)
         {
             if (!IsHostAdmin()) return ForbiddenHostOnly();
+            if (req == null)
+                return BadRequest(new { Message = "Geçersiz istek gövdesi." });
 
             using var os = CreateHostObjectSpace<HostGoogleCredential>();
             var cred = os.GetObjectByKey<HostGoogleCredential>(id);
@@ -546,6 +583,225 @@ namespace FarosAPI.WebApi.API.HostAdmin
             return NoContent();
         }
 
+        // ---------------- CONNECTION STRING HELPERS ----------------
+
+        private string GetHostConnectionStringTemplate()
+        {
+            var conn = _configuration.GetConnectionString("ConnectionString");
+            if (!string.IsNullOrWhiteSpace(conn)) return conn;
+
+            conn = _configuration.GetConnectionString("DefaultConnection");
+            return !string.IsNullOrWhiteSpace(conn) ? conn : null;
+        }
+
+        private bool TryResolveConnectionStringForCreate(
+            string tenantName,
+            CustomTenantUpsertRequest req,
+            out string connectionString,
+            out string error,
+            out bool isServerConfigError)
+        {
+            connectionString = null;
+            error = null;
+            isServerConfigError = false;
+
+            if (!string.IsNullOrWhiteSpace(req.ConnectionString))
+            {
+                var raw = req.ConnectionString.Trim();
+                if (!TryValidateConnectionString(raw, out error))
+                    return false;
+
+                connectionString = raw;
+                return true;
+            }
+
+            string dbName;
+            if (!string.IsNullOrWhiteSpace(req.DatabaseName))
+            {
+                dbName = req.DatabaseName.Trim();
+                if (!ValidDatabaseNameRegex.IsMatch(dbName))
+                {
+                    error = "DatabaseName yalnızca harf, rakam ve alt çizgi (_) içerebilir.";
+                    return false;
+                }
+            }
+            else
+            {
+                dbName = BuildDefaultDatabaseName(tenantName);
+                if (dbName == null)
+                {
+                    error = "Tenant adından geçerli bir veritabanı adı üretilemedi. Lütfen DatabaseName alanını girin.";
+                    return false;
+                }
+            }
+
+            var template = GetHostConnectionStringTemplate();
+            if (template == null)
+            {
+                isServerConfigError = true;
+                error = "Host ConnectionString şablonu bulunamadı (ConnectionStrings:ConnectionString).";
+                return false;
+            }
+
+            return TrySetDatabaseName(template, dbName, out connectionString, out error);
+        }
+
+        private bool TryResolveConnectionStringForUpdate(
+            string tenantName,
+            string currentConnectionString,
+            CustomTenantUpsertRequest req,
+            out string connectionString,
+            out string error,
+            out bool isServerConfigError)
+        {
+            connectionString = currentConnectionString;
+            error = null;
+            isServerConfigError = false;
+
+            var existing = ParseConnectionInfo(currentConnectionString);
+
+            if (!string.IsNullOrWhiteSpace(req.ConnectionString))
+            {
+                var raw = req.ConnectionString.Trim();
+                if (!TryValidateConnectionString(raw, out error))
+                    return false;
+
+                connectionString = raw;
+                return true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(req.DatabaseName))
+            {
+                var dbName = req.DatabaseName.Trim();
+                if (!ValidDatabaseNameRegex.IsMatch(dbName))
+                {
+                    error = "DatabaseName yalnızca harf, rakam ve alt çizgi (_) içerebilir.";
+                    return false;
+                }
+
+                // Form mevcut DatabaseName değerini geri gönderdiyse mevcut bağlantı cümlesine dokunma.
+                if (existing.HasConnectionString &&
+                    string.Equals(existing.DatabaseName, dbName, StringComparison.OrdinalIgnoreCase))
+                {
+                    connectionString = currentConnectionString;
+                    return true;
+                }
+
+                if (existing.HasConnectionString)
+                    return TrySetDatabaseName(currentConnectionString, dbName, out connectionString, out error);
+
+                var template = GetHostConnectionStringTemplate();
+                if (template == null)
+                {
+                    isServerConfigError = true;
+                    error = "Host ConnectionString şablonu bulunamadı (ConnectionStrings:ConnectionString).";
+                    return false;
+                }
+
+                return TrySetDatabaseName(template, dbName, out connectionString, out error);
+            }
+
+            // İkisi de boş ve tenant'ın halihazırda bir ConnectionString'i varsa koru.
+            if (existing.HasConnectionString)
+            {
+                connectionString = currentConnectionString;
+                return true;
+            }
+
+            // Mevcut kayıt NULL/boş ise (ör. ilk test kaydı) varsayılan bağlantıyı üret.
+            return TryResolveConnectionStringForCreate(tenantName, req, out connectionString, out error, out isServerConfigError);
+        }
+
+        private static bool TryValidateConnectionString(string raw, out string error)
+        {
+            error = null;
+            try
+            {
+                _ = new DbConnectionStringBuilder { ConnectionString = raw };
+                return true;
+            }
+            catch (ArgumentException)
+            {
+                error = "ConnectionString biçimi geçersiz.";
+                return false;
+            }
+        }
+
+        private static bool TrySetDatabaseName(string baseConnectionString, string databaseName, out string result, out string error)
+        {
+            result = null;
+            error = null;
+
+            try
+            {
+                var builder = new DbConnectionStringBuilder { ConnectionString = baseConnectionString };
+                if (builder.ContainsKey("Database") && !builder.ContainsKey("Initial Catalog"))
+                    builder["Database"] = databaseName;
+                else
+                    builder["Initial Catalog"] = databaseName;
+
+                result = builder.ConnectionString;
+                return true;
+            }
+            catch (ArgumentException)
+            {
+                error = "ConnectionString biçimi geçersiz.";
+                return false;
+            }
+        }
+
+        private static string BuildDefaultDatabaseName(string tenantName)
+        {
+            if (string.IsNullOrWhiteSpace(tenantName)) return null;
+
+            var normalized = tenantName.Trim()
+                .Replace('ç', 'c').Replace('Ç', 'c')
+                .Replace('ğ', 'g').Replace('Ğ', 'g')
+                .Replace('ı', 'i').Replace('I', 'i').Replace('İ', 'i')
+                .Replace('ö', 'o').Replace('Ö', 'o')
+                .Replace('ş', 's').Replace('Ş', 's')
+                .Replace('ü', 'u').Replace('Ü', 'u')
+                .ToLowerInvariant();
+
+            var slug = Regex.Replace(normalized, @"[^a-z0-9]+", "_").Trim('_');
+            if (string.IsNullOrWhiteSpace(slug)) return null;
+
+            var dbName = slug.StartsWith("farosapi_", StringComparison.OrdinalIgnoreCase)
+                ? slug
+                : $"FarosAPI_{slug}";
+
+            return dbName.Length > 128 ? dbName[..128].TrimEnd('_') : dbName;
+        }
+
+        private static (string DatabaseName, string DatabaseServer, bool HasConnectionString) ParseConnectionInfo(string connectionString)
+        {
+            if (string.IsNullOrWhiteSpace(connectionString))
+                return (null, null, false);
+
+            try
+            {
+                var builder = new DbConnectionStringBuilder { ConnectionString = connectionString };
+                string dbName = null;
+                string dbServer = null;
+
+                if (builder.TryGetValue("Initial Catalog", out var ic) && !string.IsNullOrWhiteSpace(ic?.ToString()))
+                    dbName = ic.ToString();
+                else if (builder.TryGetValue("Database", out var db) && !string.IsNullOrWhiteSpace(db?.ToString()))
+                    dbName = db.ToString();
+
+                if (builder.TryGetValue("Data Source", out var ds) && !string.IsNullOrWhiteSpace(ds?.ToString()))
+                    dbServer = ds.ToString();
+                else if (builder.TryGetValue("Server", out var srv) && !string.IsNullOrWhiteSpace(srv?.ToString()))
+                    dbServer = srv.ToString();
+
+                return (dbName, dbServer, true);
+            }
+            catch (ArgumentException)
+            {
+                return (null, null, true);
+            }
+        }
+
         // ---------------- MAPPERS ----------------
 
         private static void ApplyTenantFields(CustomTenant tenant, CustomTenantUpsertRequest req)
@@ -584,21 +840,29 @@ namespace FarosAPI.WebApi.API.HostAdmin
             cred.Notes = req.Notes?.Trim();
         }
 
-        private static CustomTenantDto MapTenant(CustomTenant t) => new()
+        private static CustomTenantDto MapTenant(CustomTenant t)
         {
-            Oid = t.Oid,
-            Name = t.Name,
-            IsActive = t.IsActive,
-            IsDemo = t.IsDemo,
-            SubscriptionEndsOnUtc = t.SubscriptionEndsOnUtc,
-            BusinessTypeTag = t.BusinessTypeTag,
-            DefaultLanguage = t.DefaultLanguage,
-            TimeZoneId = t.TimeZoneId,
-            DriveRootFolderUrl = t.DriveRootFolderUrl,
-            DriveRootFolderId = t.DriveRootFolderId,
-            DriveAutoSync = t.DriveAutoSync,
-            ModuleSubscriptions = t.ModuleSubscriptions.Select(MapSubscription).ToList()
-        };
+            var dbInfo = ParseConnectionInfo(t.ConnectionString);
+
+            return new CustomTenantDto
+            {
+                Oid = t.Oid,
+                Name = t.Name,
+                IsActive = t.IsActive,
+                IsDemo = t.IsDemo,
+                SubscriptionEndsOnUtc = t.SubscriptionEndsOnUtc,
+                BusinessTypeTag = t.BusinessTypeTag,
+                DefaultLanguage = t.DefaultLanguage,
+                TimeZoneId = t.TimeZoneId,
+                DriveRootFolderUrl = t.DriveRootFolderUrl,
+                DriveRootFolderId = t.DriveRootFolderId,
+                DriveAutoSync = t.DriveAutoSync,
+                DatabaseName = dbInfo.DatabaseName,
+                DatabaseServer = dbInfo.DatabaseServer,
+                HasConnectionString = dbInfo.HasConnectionString,
+                ModuleSubscriptions = t.ModuleSubscriptions.Select(MapSubscription).ToList()
+            };
+        }
 
         private static TenantModuleSubscriptionDto MapSubscription(TenantModuleSubscription s) => new()
         {

@@ -43,6 +43,9 @@ namespace FarosAPI.WebApi.API.HostAdmin
         public string DriveRootFolderUrl { get; set; }
         public string DriveRootFolderId { get; set; }
         public bool DriveAutoSync { get; set; }
+        public string DatabaseName { get; set; }
+        public string DatabaseServer { get; set; }
+        public bool HasConnectionString { get; set; }
         public List<TenantModuleSubscriptionDto> ModuleSubscriptions { get; set; } = new();
     }
 
@@ -58,6 +61,10 @@ namespace FarosAPI.WebApi.API.HostAdmin
         public string DriveRootFolderUrl { get; set; }
         public string DriveRootFolderId { get; set; }
         public bool DriveAutoSync { get; set; }
+
+        // İkisi de opsiyoneldir. ConnectionString yalnızca yazma amaçlıdır (yanıtta dönmez).
+        public string DatabaseName { get; set; }
+        public string ConnectionString { get; set; }
     }
 
     public class MenuItemDefinitionDto
