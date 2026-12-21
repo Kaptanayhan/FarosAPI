@@ -1,8 +1,9 @@
-﻿using DevExpress.Xpo;
+﻿using DevExpress.Persistent.Base;
+using DevExpress.Xpo;
 using FarosAPI.WebApi.Common.Entities;
 
 namespace FarosAPI.WebApi.Modules.COMPANIES.Entities;
-
+[DefaultClassOptions]
 public class CompanyContact : CoreEntity
 {
     public CompanyContact(Session session) : base(session) { }

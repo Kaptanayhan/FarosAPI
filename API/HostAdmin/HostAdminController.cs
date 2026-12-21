@@ -1,0 +1,652 @@
+﻿// Path: FarosAPI.WebApi/API/HostAdmin/HostAdminController.cs
+using DevExpress.ExpressApp;
+using DevExpress.ExpressApp.MultiTenancy;
+using DevExpress.Persistent.BaseImpl;
+using DevExpress.Persistent.BaseImpl.PermissionPolicy;
+using FarosAPI.WebApi.HostAdmin.Host;
+using FarosAPI.WebApi.HostAdmin.Shared;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using System.Text.Json;
+using System.Security.Claims;
+using DevExpress.Persistent.BaseImpl.PermissionPolicy;
+
+namespace FarosAPI.WebApi.API.HostAdmin
+{
+    [ApiController]
+    [Authorize]
+    [Route("api/admin")]
+    public class HostAdminController : ControllerBase
+    {
+        private readonly INonSecuredObjectSpaceFactory _objectSpaceFactory;
+        private readonly ITenantProvider _tenantProvider;
+
+        public HostAdminController(
+            INonSecuredObjectSpaceFactory objectSpaceFactory,
+            ITenantProvider tenantProvider)
+        {
+            _objectSpaceFactory = objectSpaceFactory;
+            _tenantProvider = tenantProvider;
+        }
+
+        private bool IsHostAdmin()
+        {
+            var tenantClaim = User.FindFirst("TenantId")?.Value;
+            bool hasTenant = _tenantProvider?.TenantId.HasValue == true || Guid.TryParse(tenantClaim, out _);
+            if (hasTenant) return false;
+
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!Guid.TryParse(userIdClaim, out var userId)) return false;
+
+            using var os = _objectSpaceFactory.CreateNonSecuredObjectSpace<PermissionPolicyUser>();
+            var user = os.GetObjectByKey<PermissionPolicyUser>(userId);
+            return user != null && user.IsActive && user.Roles.Any(r =>
+                r.IsAdministrative ||
+                string.Equals(r.Name, "Administrators", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(r.Name, "Admin", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(r.Name, "HostAdmin", StringComparison.OrdinalIgnoreCase));
+        }
+
+        private ActionResult ForbiddenHostOnly() =>
+            StatusCode(StatusCodes.Status403Forbidden, new
+            {
+                Code = "HOST_ADMIN_CONTEXT",
+                Message = "Bu işlem yalnızca Host Admin hesabı ile yapılabilir."
+            });
+
+        private IObjectSpace CreateHostObjectSpace<T>() =>
+            _objectSpaceFactory.CreateNonSecuredObjectSpace<T>();
+
+        private static DateTime? NormalizeUtc(DateTime? value)
+        {
+            if (!value.HasValue) return null;
+            return value.Value.Kind == DateTimeKind.Unspecified
+                ? DateTime.SpecifyKind(value.Value, DateTimeKind.Utc)
+                : value.Value.ToUniversalTime();
+        }
+
+        // ---------------- TENANTS ----------------
+
+        [HttpGet("tenants")]
+        public ActionResult<List<CustomTenantDto>> GetTenants()
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<CustomTenant>();
+            var list = os.GetObjectsQuery<CustomTenant>()
+                .OrderBy(t => t.Name)
+                .ToList()
+                .Select(MapTenant)
+                .ToList();
+
+            return Ok(list);
+        }
+
+        [HttpGet("tenants/{id:guid}")]
+        public ActionResult<CustomTenantDto> GetTenant(Guid id)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<CustomTenant>();
+            var tenant = os.GetObjectByKey<CustomTenant>(id);
+            if (tenant == null) return NotFound();
+
+            return Ok(MapTenant(tenant));
+        }
+
+        [HttpPost("tenants")]
+        public ActionResult<CustomTenantDto> CreateTenant([FromBody] CustomTenantUpsertRequest req)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+            if (string.IsNullOrWhiteSpace(req?.Name))
+                return BadRequest(new { Message = "Tenant adı zorunludur." });
+
+            using var os = CreateHostObjectSpace<CustomTenant>();
+            var name = req.Name.Trim();
+            if (os.FirstOrDefault<CustomTenant>(t => t.Name == name) != null)
+                return Conflict(new { Message = "Bu isimde bir tenant zaten mevcut." });
+
+            var tenant = os.CreateObject<CustomTenant>();
+            ApplyTenantFields(tenant, req);
+            os.CommitChanges();
+
+            return CreatedAtAction(nameof(GetTenant), new { id = tenant.Oid }, MapTenant(tenant));
+        }
+
+        [HttpPut("tenants/{id:guid}")]
+        public ActionResult<CustomTenantDto> UpdateTenant(Guid id, [FromBody] CustomTenantUpsertRequest req)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<CustomTenant>();
+            var tenant = os.GetObjectByKey<CustomTenant>(id);
+            if (tenant == null) return NotFound();
+
+            if (!string.IsNullOrWhiteSpace(req?.Name))
+            {
+                var name = req.Name.Trim();
+                var exists = os.FirstOrDefault<CustomTenant>(t => t.Name == name && t.Oid != id);
+                if (exists != null)
+                    return Conflict(new { Message = "Bu isimde başka bir tenant zaten mevcut." });
+            }
+
+            ApplyTenantFields(tenant, req);
+            os.CommitChanges();
+
+            return Ok(MapTenant(tenant));
+        }
+
+        [HttpDelete("tenants/{id:guid}")]
+        public IActionResult DeleteTenant(Guid id)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<CustomTenant>();
+            var tenant = os.GetObjectByKey<CustomTenant>(id);
+            if (tenant == null) return NotFound();
+
+            os.Delete(tenant);
+            os.CommitChanges();
+            return NoContent();
+        }
+
+        // ---------------- TENANT MODULE SUBSCRIPTIONS ----------------
+
+        [HttpGet("tenants/{tenantId:guid}/modules")]
+        public ActionResult<List<TenantModuleSubscriptionDto>> GetTenantModules(Guid tenantId)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<CustomTenant>();
+            var tenant = os.GetObjectByKey<CustomTenant>(tenantId);
+            if (tenant == null) return NotFound();
+
+            return Ok(tenant.ModuleSubscriptions.Select(MapSubscription).ToList());
+        }
+
+        [HttpPost("tenants/{tenantId:guid}/modules")]
+        public ActionResult<TenantModuleSubscriptionDto> AddTenantModule(
+            Guid tenantId,
+            [FromBody] TenantModuleSubscriptionRequest req)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<CustomTenant>();
+            var tenant = os.GetObjectByKey<CustomTenant>(tenantId);
+            if (tenant == null) return NotFound(new { Message = "Tenant bulunamadı." });
+
+            var module = os.GetObjectByKey<ModuleDefinition>(req.ModuleId);
+            if (module == null) return NotFound(new { Message = "Modül bulunamadı." });
+
+            var duplicate = tenant.ModuleSubscriptions.FirstOrDefault(s => s.Module != null && s.Module.Oid == module.Oid);
+            if (duplicate != null)
+                return Conflict(new { Message = "Bu modül zaten tenant'a tanımlı." });
+
+            var sub = os.CreateObject<TenantModuleSubscription>();
+            sub.Tenant = tenant;
+            sub.Module = module;
+            sub.IsActive = req.IsActive;
+            os.CommitChanges();
+
+            return Ok(MapSubscription(sub));
+        }
+
+        [HttpPut("tenants/{tenantId:guid}/modules/{subscriptionId:guid}")]
+        public ActionResult<TenantModuleSubscriptionDto> UpdateTenantModule(
+            Guid tenantId,
+            Guid subscriptionId,
+            [FromBody] TenantModuleSubscriptionRequest req)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<TenantModuleSubscription>();
+            var sub = os.GetObjectByKey<TenantModuleSubscription>(subscriptionId);
+            if (sub == null || sub.Tenant == null || sub.Tenant.Oid != tenantId) return NotFound();
+
+            if (req.ModuleId != Guid.Empty && (sub.Module == null || sub.Module.Oid != req.ModuleId))
+            {
+                var module = os.GetObjectByKey<ModuleDefinition>(req.ModuleId);
+                if (module == null) return NotFound(new { Message = "Modül bulunamadı." });
+                sub.Module = module;
+            }
+
+            sub.IsActive = req.IsActive;
+            os.CommitChanges();
+
+            return Ok(MapSubscription(sub));
+        }
+
+        [HttpDelete("tenants/{tenantId:guid}/modules/{subscriptionId:guid}")]
+        public IActionResult DeleteTenantModule(Guid tenantId, Guid subscriptionId)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<TenantModuleSubscription>();
+            var sub = os.GetObjectByKey<TenantModuleSubscription>(subscriptionId);
+            if (sub == null || sub.Tenant == null || sub.Tenant.Oid != tenantId) return NotFound();
+
+            os.Delete(sub);
+            os.CommitChanges();
+            return NoContent();
+        }
+
+        // ---------------- MODULES ----------------
+
+        [HttpGet("modules")]
+        public ActionResult<List<ModuleDefinitionDto>> GetModules()
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<ModuleDefinition>();
+            var list = os.GetObjectsQuery<ModuleDefinition>()
+                .OrderBy(m => m.SortOrder)
+                .ThenBy(m => m.Name)
+                .ToList()
+                .Select(MapModule)
+                .ToList();
+
+            return Ok(list);
+        }
+
+        [HttpGet("modules/{id:guid}")]
+        public ActionResult<ModuleDefinitionDto> GetModule(Guid id)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<ModuleDefinition>();
+            var module = os.GetObjectByKey<ModuleDefinition>(id);
+            if (module == null) return NotFound();
+
+            return Ok(MapModule(module));
+        }
+
+        [HttpPost("modules")]
+        public ActionResult<ModuleDefinitionDto> CreateModule([FromBody] ModuleDefinitionUpsertRequest req)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+            if (string.IsNullOrWhiteSpace(req?.Code) || string.IsNullOrWhiteSpace(req?.Name))
+                return BadRequest(new { Message = "Code ve Name alanları zorunludur." });
+
+            using var os = CreateHostObjectSpace<ModuleDefinition>();
+            var code = req.Code.Trim().ToUpperInvariant();
+            if (os.FirstOrDefault<ModuleDefinition>(m => m.Code == code) != null)
+                return Conflict(new { Message = "Bu modül kodu zaten kayıtlı." });
+
+            var module = os.CreateObject<ModuleDefinition>();
+            module.Code = code;
+            module.Name = req.Name.Trim();
+            module.IsActive = req.IsActive;
+            module.SortOrder = req.SortOrder;
+            os.CommitChanges();
+
+            return CreatedAtAction(nameof(GetModule), new { id = module.Oid }, MapModule(module));
+        }
+
+        [HttpPut("modules/{id:guid}")]
+        public ActionResult<ModuleDefinitionDto> UpdateModule(Guid id, [FromBody] ModuleDefinitionUpsertRequest req)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<ModuleDefinition>();
+            var module = os.GetObjectByKey<ModuleDefinition>(id);
+            if (module == null) return NotFound();
+
+            if (!string.IsNullOrWhiteSpace(req?.Code))
+            {
+                var code = req.Code.Trim().ToUpperInvariant();
+                if (os.FirstOrDefault<ModuleDefinition>(m => m.Code == code && m.Oid != id) != null)
+                    return Conflict(new { Message = "Bu modül kodu başka bir modülde kullanılıyor." });
+                module.Code = code;
+            }
+
+            if (!string.IsNullOrWhiteSpace(req?.Name))
+                module.Name = req.Name.Trim();
+
+            module.IsActive = req.IsActive;
+            module.SortOrder = req.SortOrder;
+            os.CommitChanges();
+
+            return Ok(MapModule(module));
+        }
+
+        [HttpDelete("modules/{id:guid}")]
+        public IActionResult DeleteModule(Guid id)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<ModuleDefinition>();
+            var module = os.GetObjectByKey<ModuleDefinition>(id);
+            if (module == null) return NotFound();
+
+            os.Delete(module);
+            os.CommitChanges();
+            return NoContent();
+        }
+
+        // ---------------- MENU ITEMS ----------------
+
+        [HttpGet("menu-items")]
+        public ActionResult<List<MenuItemDefinitionDto>> GetMenuItems([FromQuery] Guid? moduleId)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<MenuItemDefinition>();
+            var query = os.GetObjectsQuery<MenuItemDefinition>();
+            if (moduleId.HasValue)
+                query = query.Where(x => x.Module != null && x.Module.Oid == moduleId.Value);
+
+            var list = query
+                .OrderBy(x => x.SortOrder)
+                .ThenBy(x => x.Title)
+                .ToList()
+                .Select(MapMenuItem)
+                .ToList();
+
+            return Ok(list);
+        }
+
+        [HttpGet("menu-items/{id:guid}")]
+        public ActionResult<MenuItemDefinitionDto> GetMenuItem(Guid id)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<MenuItemDefinition>();
+            var item = os.GetObjectByKey<MenuItemDefinition>(id);
+            if (item == null) return NotFound();
+
+            return Ok(MapMenuItem(item));
+        }
+
+        [HttpPost("menu-items")]
+        public ActionResult<MenuItemDefinitionDto> CreateMenuItem([FromBody] MenuItemDefinitionUpsertRequest req)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+            if (req == null || string.IsNullOrWhiteSpace(req.Key) || string.IsNullOrWhiteSpace(req.Title))
+                return BadRequest(new { Message = "Key, Title ve ModuleId zorunludur." });
+
+            using var os = CreateHostObjectSpace<MenuItemDefinition>();
+            var module = os.GetObjectByKey<ModuleDefinition>(req.ModuleId);
+            if (module == null) return NotFound(new { Message = "Bağlı modül bulunamadı." });
+
+            var key = req.Key.Trim();
+            if (os.FirstOrDefault<MenuItemDefinition>(m => m.Key == key) != null)
+                return Conflict(new { Message = "Bu menü Key değeri zaten mevcut." });
+
+            var item = os.CreateObject<MenuItemDefinition>();
+            item.Module = module;
+            item.Key = key;
+            item.ParentKey = req.ParentKey?.Trim();
+            item.Title = req.Title.Trim();
+            item.RouteKey = req.RouteKey?.Trim();
+            item.IsVisible = req.IsVisible;
+            item.SortOrder = req.SortOrder;
+            os.CommitChanges();
+
+            return CreatedAtAction(nameof(GetMenuItem), new { id = item.Oid }, MapMenuItem(item));
+        }
+
+        [HttpPut("menu-items/{id:guid}")]
+        public ActionResult<MenuItemDefinitionDto> UpdateMenuItem(Guid id, [FromBody] MenuItemDefinitionUpsertRequest req)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<MenuItemDefinition>();
+            var item = os.GetObjectByKey<MenuItemDefinition>(id);
+            if (item == null) return NotFound();
+
+            if (req.ModuleId != Guid.Empty && (item.Module == null || item.Module.Oid != req.ModuleId))
+            {
+                var module = os.GetObjectByKey<ModuleDefinition>(req.ModuleId);
+                if (module == null) return NotFound(new { Message = "Bağlı modül bulunamadı." });
+                item.Module = module;
+            }
+
+            if (!string.IsNullOrWhiteSpace(req.Key))
+            {
+                var key = req.Key.Trim();
+                if (os.FirstOrDefault<MenuItemDefinition>(m => m.Key == key && m.Oid != id) != null)
+                    return Conflict(new { Message = "Bu menü Key değeri başka bir öğede kullanılıyor." });
+                item.Key = key;
+            }
+
+            item.ParentKey = req.ParentKey?.Trim();
+            if (!string.IsNullOrWhiteSpace(req.Title))
+                item.Title = req.Title.Trim();
+            item.RouteKey = req.RouteKey?.Trim();
+            item.IsVisible = req.IsVisible;
+            item.SortOrder = req.SortOrder;
+            os.CommitChanges();
+
+            return Ok(MapMenuItem(item));
+        }
+
+        [HttpDelete("menu-items/{id:guid}")]
+        public IActionResult DeleteMenuItem(Guid id)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<MenuItemDefinition>();
+            var item = os.GetObjectByKey<MenuItemDefinition>(id);
+            if (item == null) return NotFound();
+
+            os.Delete(item);
+            os.CommitChanges();
+            return NoContent();
+        }
+
+        // ---------------- GOOGLE CREDENTIALS ----------------
+
+        [HttpGet("google-credentials")]
+        public ActionResult<List<HostGoogleCredentialDto>> GetGoogleCredentials()
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<HostGoogleCredential>();
+            var list = os.GetObjectsQuery<HostGoogleCredential>()
+                .OrderByDescending(c => c.IsDefault)
+                .ThenBy(c => c.CredentialName)
+                .ToList()
+                .Select(MapCredential)
+                .ToList();
+
+            return Ok(list);
+        }
+
+        [HttpGet("google-credentials/{id:guid}")]
+        public ActionResult<HostGoogleCredentialDto> GetGoogleCredential(Guid id)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<HostGoogleCredential>();
+            var cred = os.GetObjectByKey<HostGoogleCredential>(id);
+            if (cred == null) return NotFound();
+
+            return Ok(MapCredential(cred));
+        }
+
+        [HttpPost("google-credentials")]
+        public ActionResult<HostGoogleCredentialDto> CreateGoogleCredential([FromBody] HostGoogleCredentialUpsertRequest req)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+            if (string.IsNullOrWhiteSpace(req?.CredentialName))
+                return BadRequest(new { Message = "CredentialName zorunludur." });
+
+            using var os = CreateHostObjectSpace<HostGoogleCredential>();
+            var cred = os.CreateObject<HostGoogleCredential>();
+            ApplyCredentialFields(os, cred, req);
+            os.CommitChanges();
+
+            return CreatedAtAction(nameof(GetGoogleCredential), new { id = cred.Oid }, MapCredential(cred));
+        }
+
+        [HttpPut("google-credentials/{id:guid}")]
+        public ActionResult<HostGoogleCredentialDto> UpdateGoogleCredential(Guid id, [FromBody] HostGoogleCredentialUpsertRequest req)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<HostGoogleCredential>();
+            var cred = os.GetObjectByKey<HostGoogleCredential>(id);
+            if (cred == null) return NotFound();
+
+            ApplyCredentialFields(os, cred, req);
+            os.CommitChanges();
+
+            return Ok(MapCredential(cred));
+        }
+
+        [HttpPost("google-credentials/{id:guid}/file")]
+        [RequestSizeLimit(2 * 1024 * 1024)]
+        public ActionResult<HostGoogleCredentialDto> UploadGoogleCredentialFile(Guid id, IFormFile file)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+            if (file == null || file.Length == 0)
+                return BadRequest(new { Message = "Dosya boş." });
+
+            if (!file.FileName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+                return BadRequest(new { Message = "Yalnızca .json uzantılı dosya yüklenebilir." });
+
+            using var ms = new MemoryStream();
+            file.CopyTo(ms);
+            ms.Position = 0;
+
+            try
+            {
+                using var _ = JsonDocument.Parse(ms);
+            }
+            catch (JsonException)
+            {
+                return BadRequest(new { Message = "Geçerli bir JSON dosyası değil." });
+            }
+
+            ms.Position = 0;
+
+            using var os = CreateHostObjectSpace<HostGoogleCredential>();
+            var cred = os.GetObjectByKey<HostGoogleCredential>(id);
+            if (cred == null) return NotFound();
+
+            cred.GoogleDriveKeyFile ??= os.CreateObject<FileData>();
+            cred.GoogleDriveKeyFile.LoadFromStream(file.FileName, ms);
+            os.CommitChanges();
+
+            return Ok(MapCredential(cred));
+        }
+
+        [HttpDelete("google-credentials/{id:guid}")]
+        public IActionResult DeleteGoogleCredential(Guid id)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            using var os = CreateHostObjectSpace<HostGoogleCredential>();
+            var cred = os.GetObjectByKey<HostGoogleCredential>(id);
+            if (cred == null) return NotFound();
+
+            os.Delete(cred);
+            os.CommitChanges();
+            return NoContent();
+        }
+
+        // ---------------- MAPPERS ----------------
+
+        private static void ApplyTenantFields(CustomTenant tenant, CustomTenantUpsertRequest req)
+        {
+            if (!string.IsNullOrWhiteSpace(req.Name))
+                tenant.Name = req.Name.Trim();
+
+            tenant.IsActive = req.IsActive;
+            tenant.IsDemo = req.IsDemo;
+            tenant.SubscriptionEndsOnUtc = NormalizeUtc(req.SubscriptionEndsOnUtc);
+            tenant.BusinessTypeTag = req.BusinessTypeTag?.Trim();
+            tenant.DefaultLanguage = string.IsNullOrWhiteSpace(req.DefaultLanguage) ? "tr" : req.DefaultLanguage.Trim();
+            tenant.TimeZoneId = string.IsNullOrWhiteSpace(req.TimeZoneId) ? "Europe/Istanbul" : req.TimeZoneId.Trim();
+            tenant.DriveAutoSync = req.DriveAutoSync;
+
+            // Url verilirse ID setter içinde otomatik çıkar; boşsa doğrudan ID atanır.
+            tenant.DriveRootFolderUrl = req.DriveRootFolderUrl?.Trim();
+            if (string.IsNullOrWhiteSpace(req.DriveRootFolderUrl) && !string.IsNullOrWhiteSpace(req.DriveRootFolderId))
+                tenant.DriveRootFolderId = req.DriveRootFolderId.Trim();
+        }
+
+        private static void ApplyCredentialFields(
+            IObjectSpace os,
+            HostGoogleCredential cred,
+            HostGoogleCredentialUpsertRequest req)
+        {
+            if (!string.IsNullOrWhiteSpace(req.CredentialName))
+                cred.CredentialName = req.CredentialName.Trim();
+
+            cred.Tenant = req.TenantId.HasValue
+                ? os.GetObjectByKey<CustomTenant>(req.TenantId.Value)
+                : null;
+
+            cred.IsDefault = req.IsDefault;
+            cred.IsActive = req.IsActive;
+            cred.Notes = req.Notes?.Trim();
+        }
+
+        private static CustomTenantDto MapTenant(CustomTenant t) => new()
+        {
+            Oid = t.Oid,
+            Name = t.Name,
+            IsActive = t.IsActive,
+            IsDemo = t.IsDemo,
+            SubscriptionEndsOnUtc = t.SubscriptionEndsOnUtc,
+            BusinessTypeTag = t.BusinessTypeTag,
+            DefaultLanguage = t.DefaultLanguage,
+            TimeZoneId = t.TimeZoneId,
+            DriveRootFolderUrl = t.DriveRootFolderUrl,
+            DriveRootFolderId = t.DriveRootFolderId,
+            DriveAutoSync = t.DriveAutoSync,
+            ModuleSubscriptions = t.ModuleSubscriptions.Select(MapSubscription).ToList()
+        };
+
+        private static TenantModuleSubscriptionDto MapSubscription(TenantModuleSubscription s) => new()
+        {
+            Oid = s.Oid,
+            TenantId = s.Tenant?.Oid ?? Guid.Empty,
+            ModuleId = s.Module?.Oid ?? Guid.Empty,
+            ModuleCode = s.Module?.Code,
+            ModuleName = s.Module?.Name,
+            IsActive = s.IsActive
+        };
+
+        private static ModuleDefinitionDto MapModule(ModuleDefinition m) => new()
+        {
+            Oid = m.Oid,
+            Code = m.Code,
+            Name = m.Name,
+            IsActive = m.IsActive,
+            SortOrder = m.SortOrder,
+            MenuItems = m.MenuItems
+                .OrderBy(x => x.SortOrder)
+                .ThenBy(x => x.Title)
+                .Select(MapMenuItem)
+                .ToList()
+        };
+
+        private static MenuItemDefinitionDto MapMenuItem(MenuItemDefinition x) => new()
+        {
+            Oid = x.Oid,
+            ModuleId = x.Module?.Oid ?? Guid.Empty,
+            Key = x.Key,
+            ParentKey = x.ParentKey,
+            Title = x.Title,
+            RouteKey = x.RouteKey,
+            IsVisible = x.IsVisible,
+            SortOrder = x.SortOrder
+        };
+
+        private static HostGoogleCredentialDto MapCredential(HostGoogleCredential c) => new()
+        {
+            Oid = c.Oid,
+            CredentialName = c.CredentialName,
+            TenantId = c.Tenant?.Oid,
+            IsDefault = c.IsDefault,
+            IsActive = c.IsActive,
+            HasFile = c.GoogleDriveKeyFile != null && c.GoogleDriveKeyFile.Size > 0,
+            FileName = c.GoogleDriveKeyFile?.FileName,
+            FileSize = c.GoogleDriveKeyFile?.Size,
+            Notes = c.Notes
+        };
+    }
+}

@@ -8,9 +8,13 @@ using DevExpress.ExpressApp.Xpo;
 using DevExpress.Persistent.Base;
 using DevExpress.Persistent.BaseImpl.PermissionPolicy;
 using FarosAPI.WebApi.Common;
+using FarosAPI.WebApi.HostAdmin.Host;
+using FarosAPI.WebApi.HostAdmin.Services;
+using FarosAPI.WebApi.HostAdmin.Shared;
 using FarosAPI.WebApi.JWT;
 using FarosAPI.WebApi.Modules.COMPANIES;
 using FarosAPI.WebApi.Modules.SHIPS;
+using FarosAPI.WebApi.Services.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.OData;
@@ -31,6 +35,8 @@ public class Startup {
     // For more information on how to configure your application, visit https://go.microsoft.com/fwlink/?LinkID=398940
     public void ConfigureServices(IServiceCollection services) {
         services.AddScoped<IAuthenticationTokenProvider, JwtTokenProviderService>();
+        services.AddScoped<IGoogleCredentialProvider, GoogleCredentialProvider>();
+        services.AddScoped<GoogleDriveService>();
 
         services.AddXafWebApi(builder => {
             builder.AddXpoServices();
@@ -50,6 +56,8 @@ public class Startup {
             builder.AddMultiTenancy()
 
                 .WithTenantDatabaseUpdater()
+                .WithCustomTenantType<CustomTenant>()
+                .WithSharedBusinessObjects(typeof(ModuleDefinition),typeof(MenuItemDefinition))
 
                 .WithHostDatabaseConnectionString(Configuration.GetConnectionString("ConnectionString"))
 #if EASYTEST
@@ -103,6 +111,10 @@ public class Startup {
 
         services
             .AddControllers()
+            .AddJsonOptions(options =>
+            {
+               options.JsonSerializerOptions.PropertyNamingPolicy = null;
+             })
             .AddOData((options, serviceProvider) => {
                 options
                     .AddRouteComponents("api/odata", new EdmModelBuilder(serviceProvider).GetEdmModel(), Microsoft.OData.ODataVersion.V401, _routeServices => {

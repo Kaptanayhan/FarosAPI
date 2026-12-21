@@ -22,6 +22,9 @@
     <PackageReference Include="DevExpress.ExpressApp.CodeAnalysis" Version="25.1.8-pre-25338" />
     <PackageReference Include="DevExpress.ExpressApp.MultiTenancy.WebApi.Xpo" Version="25.1.8-pre-25338" />
     <PackageReference Include="Azure.Identity" Version="1.17.1" />
+    <PackageReference Include="Google.Apis.Auth" Version="1.80.0" />
+    <PackageReference Include="Google.Apis.Docs.v1" Version="1.78.0.4296" />
+    <PackageReference Include="Google.Apis.Drive.v3" Version="1.79.0.4357" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
     <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="6.9.0" />
@@ -40,7 +43,6 @@
     <Folder Include="HostAdmin\Models\" />
     <Folder Include="HostAdmin\Dtos\" />
     <Folder Include="HostAdmin\Controllers\" />
-    <Folder Include="HostAdmin\Services\" />
     <Folder Include="Modules\COMPANIES\Dtos\" />
     <Folder Include="Modules\COMPANIES\Engines\" />
     <Folder Include="Modules\COMPANIES\Controllers\" />
@@ -54,5 +56,8 @@
     <Folder Include="Modules\SHIPS\Dtos\" />
     <Folder Include="Modules\SHIPS\Engines\" />
     <Folder Include="Modules\SHIPS\Services\" />
+    <Folder Include="HostAdmin\NewFolder\" />
+    <Folder Include="Services\Ai\" />
+    <Folder Include="Services\PDF\" />
   </ItemGroup>
 </Project>
