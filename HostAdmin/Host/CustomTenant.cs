@@ -32,13 +32,20 @@ namespace FarosAPI.WebApi.HostAdmin.Host
             set => SetPropertyValue(nameof(SubscriptionEndsOnUtc), ref _subscriptionEndsOnUtc, value);
         }
 
-        // Sadece bilgi/etiket amaçlı; yetki veya menü mantığına bağlanmaz
+        // Config/drive-root-presets.json içindeki businessTypes[].code değeri (dropdown + kök klasör şablonu);
+        // yetki veya menü mantığına bağlanmaz.
         string _businessTypeTag;
         [Size(80)]
         public string BusinessTypeTag
         {
             get => _businessTypeTag;
-            set => SetPropertyValue(nameof(BusinessTypeTag), ref _businessTypeTag, value);
+            set
+            {
+                if (!IsLoading && !IsSaving)
+                    value = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+                SetPropertyValue(nameof(BusinessTypeTag), ref _businessTypeTag, value);
+            }
         }
 
         string _defaultLanguage = "tr";

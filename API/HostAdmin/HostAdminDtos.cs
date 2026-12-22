@@ -38,10 +38,12 @@ namespace FarosAPI.WebApi.API.HostAdmin
         public bool IsDemo { get; set; }
         public DateTime? SubscriptionEndsOnUtc { get; set; }
         public string BusinessTypeTag { get; set; }
+        public string BusinessTypeLabel { get; set; }
         public string DefaultLanguage { get; set; }
         public string TimeZoneId { get; set; }
         public string DriveRootFolderUrl { get; set; }
         public string DriveRootFolderId { get; set; }
+        public string DriveOpenUrl { get; set; }
         public bool DriveAutoSync { get; set; }
         public string DatabaseName { get; set; }
         public string DatabaseServer { get; set; }

@@ -1,0 +1,424 @@
+﻿{
+  "version": 1,
+  "commonFolders": [
+    {
+      "key": "TEMPLATES",
+      "name": "TEMPLATES"
+    },
+    {
+      "key": "ACCOUNT",
+      "name": "ACCOUNT"
+    },
+    {
+      "key": "DOCUMENTS",
+      "name": "DOCUMENTS"
+    },
+    {
+      "key": "EXPORTS",
+      "name": "EXPORTS"
+    },
+    {
+      "key": "TEMP",
+      "name": "TEMP"
+    }
+  ],
+  "businessTypes": [
+    {
+      "code": "Leadsmar",
+      "label": "Leadsmar",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "CREW",
+          "name": "CREW"
+        },
+        {
+          "key": "SERVICE_REQUESTS",
+          "name": "SERVICE REQUESTS"
+        }
+      ]
+    },
+    {
+      "code": "TechnicalManagement",
+      "label": "Technical Management",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "MAINTENANCE",
+          "name": "MAINTENANCE"
+        },
+        {
+          "key": "SURVEYS",
+          "name": "SURVEYS"
+        },
+        {
+          "key": "CERTIFICATES",
+          "name": "CERTIFICATES"
+        },
+        {
+          "key": "SERVICE_REQUESTS",
+          "name": "SERVICE REQUESTS"
+        }
+      ]
+    },
+    {
+      "code": "CrewManagement",
+      "label": "Crew Management",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "CREW",
+          "name": "CREW"
+        },
+        {
+          "key": "ENDORSEMENTS",
+          "name": "ENDORSEMENTS"
+        },
+        {
+          "key": "SERVICE_REQUESTS",
+          "name": "SERVICE REQUESTS"
+        }
+      ]
+    },
+    {
+      "code": "ShipManagement",
+      "label": "Ship Management",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "CREW",
+          "name": "CREW"
+        },
+        {
+          "key": "MAINTENANCE",
+          "name": "MAINTENANCE"
+        },
+        {
+          "key": "SURVEYS",
+          "name": "SURVEYS"
+        },
+        {
+          "key": "CERTIFICATES",
+          "name": "CERTIFICATES"
+        },
+        {
+          "key": "SERVICE_REQUESTS",
+          "name": "SERVICE REQUESTS"
+        }
+      ]
+    },
+    {
+      "code": "DocumentManagement",
+      "label": "Document Management",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "ARCHIVE",
+          "name": "ARCHIVE"
+        },
+        {
+          "key": "INCOMING",
+          "name": "INCOMING"
+        },
+        {
+          "key": "OUTGOING",
+          "name": "OUTGOING"
+        }
+      ]
+    },
+    {
+      "code": "ClassificationServices",
+      "label": "Classification Services",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "SURVEYS",
+          "name": "SURVEYS"
+        },
+        {
+          "key": "CERTIFICATES",
+          "name": "CERTIFICATES"
+        },
+        {
+          "key": "AUDITS",
+          "name": "AUDITS"
+        },
+        {
+          "key": "SERVICE_REQUESTS",
+          "name": "SERVICE REQUESTS"
+        }
+      ]
+    },
+    {
+      "code": "ShipSupply",
+      "label": "Ship Supply",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "SUPPLIERS",
+          "name": "SUPPLIERS"
+        },
+        {
+          "key": "QUOTATIONS",
+          "name": "QUOTATIONS"
+        },
+        {
+          "key": "ORDERS",
+          "name": "ORDERS"
+        },
+        {
+          "key": "DELIVERIES",
+          "name": "DELIVERIES"
+        }
+      ]
+    },
+    {
+      "code": "Consultancy",
+      "label": "Consultancy",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "CREW",
+          "name": "CREW"
+        },
+        {
+          "key": "SERVICE_REQUESTS",
+          "name": "SERVICE REQUESTS"
+        }
+      ]
+    },
+    {
+      "code": "FlagRegistry",
+      "label": "Flag & Registry Services",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "CREW",
+          "name": "CREW"
+        },
+        {
+          "key": "SERVICE_REQUESTS",
+          "name": "SERVICE REQUESTS"
+        }
+      ]
+    },
+    {
+      "code": "ShipAgency",
+      "label": "Ship / Port Agency",
+      "folders": [
+        {
+          "key": "PRINCIPALS",
+          "name": "PRINCIPALS"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "PORT_CALLS",
+          "name": "PORT CALLS"
+        },
+        {
+          "key": "DISBURSEMENTS",
+          "name": "DISBURSEMENTS"
+        }
+      ]
+    },
+    {
+      "code": "ShipBrokerage",
+      "label": "Chartering & Brokerage",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "FIXTURES",
+          "name": "FIXTURES"
+        },
+        {
+          "key": "CONTRACTS",
+          "name": "CONTRACTS"
+        }
+      ]
+    },
+    {
+      "code": "CommercialManagement",
+      "label": "Commercial Management",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "VOYAGES",
+          "name": "VOYAGES"
+        },
+        {
+          "key": "CHARTERING",
+          "name": "CHARTERING"
+        }
+      ]
+    },
+    {
+      "code": "SurveyInspection",
+      "label": "Survey & Inspection",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "SURVEYS",
+          "name": "SURVEYS"
+        },
+        {
+          "key": "AUDITS",
+          "name": "AUDITS"
+        }
+      ]
+    },
+    {
+      "code": "MarineInsurance",
+      "label": "Marine Insurance / P&I",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPS",
+          "name": "SHIPS"
+        },
+        {
+          "key": "POLICIES",
+          "name": "POLICIES"
+        },
+        {
+          "key": "CLAIMS",
+          "name": "CLAIMS"
+        }
+      ]
+    },
+    {
+      "code": "Logistics",
+      "label": "Logistics & Forwarding",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "SHIPMENTS",
+          "name": "SHIPMENTS"
+        },
+        {
+          "key": "OPERATIONS",
+          "name": "OPERATIONS"
+        },
+        {
+          "key": "CUSTOMS",
+          "name": "CUSTOMS"
+        }
+      ]
+    },
+    {
+      "code": "General",
+      "label": "General Company",
+      "folders": []
+    },
+    {
+      "code": "FarosTech",
+      "label": "FAROS TECH",
+      "folders": [
+        {
+          "key": "COMPANIES",
+          "name": "COMPANIES"
+        },
+        {
+          "key": "PROJECTS",
+          "name": "PROJECTS"
+        },
+        {
+          "key": "RELEASES",
+          "name": "RELEASES"
+        },
+        {
+          "key": "SUPPORT",
+          "name": "SUPPORT"
+        }
+      ]
+    }
+  ]
+}

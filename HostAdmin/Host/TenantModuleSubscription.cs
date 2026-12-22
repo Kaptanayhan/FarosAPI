@@ -1,7 +1,6 @@
 ﻿using DevExpress.Persistent.BaseImpl;
 using DevExpress.Xpo;
 using FarosAPI.WebApi.HostAdmin.Shared;
-using System.Reflection.Metadata;
 using ModuleDefinition = FarosAPI.WebApi.HostAdmin.Shared.ModuleDefinition;
 
 namespace FarosAPI.WebApi.HostAdmin.Host

@@ -30,6 +30,7 @@
     <PackageReference Include="Swashbuckle.AspNetCore.Annotations" Version="6.9.0" />
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="API\Controlers\" />
     <Folder Include="Common\Constants\" />
     <Folder Include="Common\Enums\" />
     <Folder Include="Common\Interfaces\" />
@@ -59,5 +60,10 @@
     <Folder Include="HostAdmin\NewFolder\" />
     <Folder Include="Services\Ai\" />
     <Folder Include="Services\PDF\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="Config\drive-root-presets.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 </Project>

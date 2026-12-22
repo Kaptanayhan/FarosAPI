@@ -3,9 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using DevExpress.ExpressApp;
-using DevExpress.ExpressApp.DC;
 using FarosAPI.WebApi.Common.Attributes;
 
 namespace FarosAPI.WebApi.Services.Google
@@ -15,7 +15,9 @@ namespace FarosAPI.WebApi.Services.Google
         public string EntityKey { get; set; }
         public string CategoryName { get; set; }
         public string CategoryFolderId { get; set; }
+        public bool CategoryCreatedNew { get; set; }
         public string RecordFolderId { get; set; }
+        public bool RecordCreatedNew { get; set; }
         public Dictionary<string, string> SubFolderIds { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
@@ -43,6 +45,14 @@ namespace FarosAPI.WebApi.Services.Google
                 : attr.EntityKey.Trim().ToUpperInvariant();
         }
 
+        // "SERVICE REQUESTS" -> "SERVICE_REQUESTS" (drive-root-presets.json ile birebir uyumlu)
+        public static string ToPresetKey(string name)
+        {
+            var clean = SanitizeFolderName(name).ToUpperInvariant();
+            var key = Regex.Replace(clean, @"[\s\-]+", "_").Trim('_');
+            return string.IsNullOrWhiteSpace(key) ? "GENERAL" : key;
+        }
+
         // Entity nesnesiyle pratik kullanım (NameProperty veya açık recordFolderName ile)
         public static Task<DriveFolderResult> EnsureHierarchyAsync(
             GoogleDriveService driveService,
@@ -51,7 +61,10 @@ namespace FarosAPI.WebApi.Services.Google
             string existingCategoryFolderId = null,
             string existingRecordFolderId = null,
             string userEmail = null,
-            bool createDefaultSubFolders = false)
+            bool createDefaultSubFolders = false,
+            string accessRole = "reader",
+            IDictionary<string, string> recordAppProperties = null,
+            CancellationToken ct = default)
         {
             if (entity == null) throw new ArgumentNullException(nameof(entity));
 
@@ -71,7 +84,10 @@ namespace FarosAPI.WebApi.Services.Google
                 existingCategoryFolderId,
                 existingRecordFolderId,
                 userEmail,
-                createDefaultSubFolders);
+                createDefaultSubFolders,
+                accessRole,
+                recordAppProperties,
+                ct);
         }
 
         // Çekirdek motor: IHasGoogleFolder veya eski DriveCategory bağımlılığı yoktur.
@@ -82,36 +98,79 @@ namespace FarosAPI.WebApi.Services.Google
             string existingCategoryFolderId = null,
             string existingRecordFolderId = null,
             string userEmail = null,
-            bool createDefaultSubFolders = false)
+            bool createDefaultSubFolders = false,
+            string accessRole = "reader",
+            IDictionary<string, string> recordAppProperties = null,
+            CancellationToken ct = default)
         {
             if (driveService == null) throw new ArgumentNullException(nameof(driveService));
             if (entityType == null) throw new ArgumentNullException(nameof(entityType));
 
             var attr = GetDriveAttribute(entityType);
             string categoryName = SanitizeFolderName(attr?.Category ?? "GENERAL");
+            string presetKey = ToPresetKey(categoryName);
             string entityKey = GetEntityKey(entityType);
 
-            // 1. Ana kategori klasörü (dışarıdan ID geldiyse Drive aramasını atlar)
-            string categoryFolderId = string.IsNullOrWhiteSpace(existingCategoryFolderId)
-                ? await driveService.GetOrCreateFolderAsync(categoryName, null)
-                : existingCategoryFolderId.Trim();
+            // 1. Ana kategori klasörü (ID geldiyse aramayı atlar; gelmediyse presetKey + isimle bulur/damgalar)
+            string categoryFolderId;
+            bool categoryCreatedNew = false;
 
-            // 2. Opsiyonel kullanıcı erişim kontrolü
+            if (string.IsNullOrWhiteSpace(existingCategoryFolderId))
+            {
+                var catItem = await driveService.EnsurePresetFolderAsync(
+                    categoryName,
+                    parentFolderId: null,
+                    presetKey: presetKey,
+                    ct: ct);
+                categoryFolderId = catItem.Id;
+                categoryCreatedNew = catItem.CreatedNew;
+            }
+            else
+            {
+                categoryFolderId = existingCategoryFolderId.Trim();
+            }
+
+            // 2. Opsiyonel kullanıcı erişim kontrolü (varsayılan en az yetki: "reader")
             if (!string.IsNullOrWhiteSpace(userEmail))
             {
-                var existingPermissionId = await driveService.GetPermissionIdByEmailAsync(categoryFolderId, userEmail);
+                string cleanEmail = userEmail.Trim();
+                var existingPermissionId = await driveService.GetPermissionIdByEmailAsync(categoryFolderId, cleanEmail, ct);
                 if (string.IsNullOrEmpty(existingPermissionId))
                 {
-                    await driveService.GrantAccessByIdAsync(categoryFolderId, userEmail);
+                    await driveService.GrantAccessByIdAsync(categoryFolderId, cleanEmail, accessRole, ct);
                 }
             }
 
-            // 3. Kayıt klasörü (recordFolderName verildiyse oluşturur/bulur)
+            // 3. Kayıt klasörü (recordFolderName verildiyse oluşturur/bulur ve farosEntityKey damgalar)
             string recordFolderId = existingRecordFolderId?.Trim();
+            bool recordCreatedNew = false;
+
             if (string.IsNullOrWhiteSpace(recordFolderId) && !string.IsNullOrWhiteSpace(recordFolderName))
             {
                 string cleanRecordName = SanitizeFolderName(recordFolderName);
-                recordFolderId = await driveService.GetOrCreateFolderAsync(cleanRecordName, categoryFolderId);
+                var props = new Dictionary<string, string>
+                {
+                    ["farosEntityKey"] = entityKey
+                };
+
+                if (recordAppProperties != null)
+                {
+                    foreach (var kv in recordAppProperties)
+                    {
+                        if (!string.IsNullOrWhiteSpace(kv.Key) && kv.Value != null)
+                            props[kv.Key] = kv.Value;
+                    }
+                }
+
+                var recItem = await driveService.EnsurePresetFolderAsync(
+                    cleanRecordName,
+                    categoryFolderId,
+                    presetKey: null,
+                    appProperties: props,
+                    ct: ct);
+
+                recordFolderId = recItem.Id;
+                recordCreatedNew = recItem.CreatedNew;
             }
 
             var result = new DriveFolderResult
@@ -119,7 +178,9 @@ namespace FarosAPI.WebApi.Services.Google
                 EntityKey = entityKey,
                 CategoryName = categoryName,
                 CategoryFolderId = categoryFolderId,
-                RecordFolderId = recordFolderId
+                CategoryCreatedNew = categoryCreatedNew,
+                RecordFolderId = recordFolderId,
+                RecordCreatedNew = recordCreatedNew
             };
 
             // 4. İstenirse [DriveFolder] içinde tanımlı standart alt klasörleri aç
@@ -128,7 +189,16 @@ namespace FarosAPI.WebApi.Services.Google
                 foreach (var sub in attr.DefaultSubFolders.Where(s => !string.IsNullOrWhiteSpace(s)))
                 {
                     string cleanSub = SanitizeFolderName(sub);
-                    result.SubFolderIds[cleanSub] = await driveService.GetOrCreateFolderAsync(cleanSub, recordFolderId);
+                    var subItem = await driveService.EnsurePresetFolderAsync(
+                        cleanSub,
+                        recordFolderId,
+                        presetKey: null,
+                        appProperties: new Dictionary<string, string>
+                        {
+                            ["farosSubFolderKey"] = ToPresetKey(cleanSub)
+                        },
+                        ct: ct);
+                    result.SubFolderIds[cleanSub] = subItem.Id;
                 }
             }
 
@@ -136,26 +206,41 @@ namespace FarosAPI.WebApi.Services.Google
         }
 
         // Tekil alt klasör getir/oluştur (PHOTOS, DOCUMENTS vb.)
-        public static Task<string> GetSubFolderIdAsync(
+        public static async Task<string> GetSubFolderIdAsync(
             GoogleDriveService driveService,
             string parentFolderId,
-            string subFolderName)
+            string subFolderName,
+            CancellationToken ct = default)
         {
             if (driveService == null) throw new ArgumentNullException(nameof(driveService));
-            return driveService.GetOrCreateFolderAsync(SanitizeFolderName(subFolderName), parentFolderId);
+            string cleanSub = SanitizeFolderName(subFolderName);
+            var item = await driveService.EnsurePresetFolderAsync(
+                cleanSub,
+                parentFolderId,
+                presetKey: null,
+                appProperties: new Dictionary<string, string>
+                {
+                    ["farosSubFolderKey"] = ToPresetKey(cleanSub)
+                },
+                ct: ct);
+            return item.Id;
         }
 
         private static string SanitizeFolderName(string raw)
         {
             if (string.IsNullOrWhiteSpace(raw)) return "GENERAL";
 
-            var cleaned = raw.Replace("\r", " ")
-                             .Replace("\n", " ")
-                             .Replace("\t", " ")
-                             .Replace("/", "-")
-                             .Replace("\\", "-");
+            var cleaned = Regex.Replace(raw, @"[\r\n\t\x00-\x1F]+", " ");
+            cleaned = Regex.Replace(cleaned, @"[\\/:*?""<>|]+", "-");
+            cleaned = Regex.Replace(cleaned, @"\s+", " ").Trim().TrimEnd('.');
 
-            return Regex.Replace(cleaned, @"\s+", " ").Trim();
+            if (string.IsNullOrWhiteSpace(cleaned) || cleaned == "." || cleaned == "..")
+                return "GENERAL";
+
+            if (cleaned.Length > 120)
+                cleaned = cleaned.Substring(0, 120).Trim().TrimEnd('.');
+
+            return string.IsNullOrWhiteSpace(cleaned) ? "GENERAL" : cleaned;
         }
     }
 }

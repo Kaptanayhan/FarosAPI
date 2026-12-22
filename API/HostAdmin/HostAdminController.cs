@@ -5,13 +5,19 @@ using DevExpress.Persistent.BaseImpl;
 using DevExpress.Persistent.BaseImpl.PermissionPolicy;
 using FarosAPI.WebApi.HostAdmin.Host;
 using FarosAPI.WebApi.HostAdmin.Shared;
+using FarosAPI.WebApi.Services.Google;
+using Google;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using System.Data.Common;
+using System.IO;
 using System.Security.Claims;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace FarosAPI.WebApi.API.HostAdmin
 {
@@ -26,15 +32,21 @@ namespace FarosAPI.WebApi.API.HostAdmin
         private readonly INonSecuredObjectSpaceFactory _objectSpaceFactory;
         private readonly ITenantProvider _tenantProvider;
         private readonly IConfiguration _configuration;
+        private readonly GoogleDriveService _driveService;
+        private readonly IWebHostEnvironment _env;
 
         public HostAdminController(
             INonSecuredObjectSpaceFactory objectSpaceFactory,
             ITenantProvider tenantProvider,
-            IConfiguration configuration)
+            IConfiguration configuration,
+            GoogleDriveService driveService,
+            IWebHostEnvironment env)
         {
             _objectSpaceFactory = objectSpaceFactory;
             _tenantProvider = tenantProvider;
             _configuration = configuration;
+            _driveService = driveService;
+            _env = env;
         }
 
         private bool IsHostAdmin()
@@ -65,12 +77,94 @@ namespace FarosAPI.WebApi.API.HostAdmin
         private IObjectSpace CreateHostObjectSpace<T>() =>
             _objectSpaceFactory.CreateNonSecuredObjectSpace<T>();
 
+        private string GetDrivePresetsFilePath() =>
+            Path.Combine(_env.ContentRootPath, "Config", "drive-root-presets.json");
+
+        private DriveRootPresetsCatalog TryLoadPresetsSafe()
+        {
+            try
+            {
+                return GoogleDriveService.LoadRootPresets(GetDrivePresetsFilePath());
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private bool TryNormalizeBusinessTypeTag(
+                    string rawValue,
+                    string currentValue,
+                    bool isCreate,
+                    DriveRootPresetsCatalog presets,
+                    out string normalized,
+                    out string error)
+        {
+            error = null;
+            var candidate = string.IsNullOrWhiteSpace(rawValue) ? null : rawValue.Trim();
+            normalized = candidate;
+            if (candidate == null) return true;
+
+            if (presets == null)
+            {
+                if (!isCreate && string.Equals(candidate, currentValue, StringComparison.OrdinalIgnoreCase))
+                {
+                    normalized = currentValue;
+                    return true;
+                }
+
+                error = "drive-root-presets.json okunamadığı için BusinessTypeTag doğrulanamadı.";
+                return false;
+            }
+
+            var match = presets.BusinessTypes.FirstOrDefault(
+                b => string.Equals(b.Code, candidate, StringComparison.OrdinalIgnoreCase));
+
+            if (match != null)
+            {
+                normalized = match.Code;
+                return true;
+            }
+
+            if (!isCreate && string.Equals(candidate, currentValue, StringComparison.OrdinalIgnoreCase))
+            {
+                normalized = currentValue;
+                return true;
+            }
+
+            var validCodes = string.Join(", ", presets.BusinessTypes.Select(b => b.Code));
+            error = $"Geçersiz BusinessTypeTag değeri: '{candidate}'. Geçerli değerler: {validCodes}";
+            return false;
+        }
+
         private static DateTime? NormalizeUtc(DateTime? value)
         {
             if (!value.HasValue) return null;
             return value.Value.Kind == DateTimeKind.Unspecified
                 ? DateTime.SpecifyKind(value.Value, DateTimeKind.Utc)
                 : value.Value.ToUniversalTime();
+        }
+
+        // ---------------- DRIVE PRESET CATALOG ----------------
+
+        [HttpGet("drive/business-types")]
+        public ActionResult<DriveRootPresetsCatalog> GetDriveBusinessTypes()
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            try
+            {
+                var catalog = GoogleDriveService.LoadRootPresets(GetDrivePresetsFilePath());
+                return Ok(catalog);
+            }
+            catch (FileNotFoundException ex)
+            {
+                return NotFound(new { Code = "DRIVE_PRESETS_MISSING", Message = ex.Message });
+            }
+            catch (Exception ex) when (ex is InvalidOperationException || ex is JsonException)
+            {
+                return BadRequest(new { Code = "DRIVE_PRESETS_INVALID", Message = ex.Message });
+            }
         }
 
         // ---------------- TENANTS ----------------
@@ -80,11 +174,12 @@ namespace FarosAPI.WebApi.API.HostAdmin
         {
             if (!IsHostAdmin()) return ForbiddenHostOnly();
 
+            var presets = TryLoadPresetsSafe();
             using var os = CreateHostObjectSpace<CustomTenant>();
             var list = os.GetObjectsQuery<CustomTenant>()
                 .OrderBy(t => t.Name)
                 .ToList()
-                .Select(MapTenant)
+                .Select(t => MapTenant(t, presets))
                 .ToList();
 
             return Ok(list);
@@ -95,11 +190,12 @@ namespace FarosAPI.WebApi.API.HostAdmin
         {
             if (!IsHostAdmin()) return ForbiddenHostOnly();
 
+            var presets = TryLoadPresetsSafe();
             using var os = CreateHostObjectSpace<CustomTenant>();
             var tenant = os.GetObjectByKey<CustomTenant>(id);
             if (tenant == null) return NotFound();
 
-            return Ok(MapTenant(tenant));
+            return Ok(MapTenant(tenant, presets));
         }
 
         [HttpPost("tenants")]
@@ -108,6 +204,10 @@ namespace FarosAPI.WebApi.API.HostAdmin
             if (!IsHostAdmin()) return ForbiddenHostOnly();
             if (string.IsNullOrWhiteSpace(req?.Name))
                 return BadRequest(new { Message = "Tenant adı zorunludur." });
+
+            var presets = TryLoadPresetsSafe();
+            if (!TryNormalizeBusinessTypeTag(req.BusinessTypeTag, currentValue: null, isCreate: true, presets, out var normalizedBusinessType, out var btError))
+                return BadRequest(new { Code = "INVALID_BUSINESS_TYPE", Message = btError });
 
             using var os = CreateHostObjectSpace<CustomTenant>();
             var name = req.Name.Trim();
@@ -122,11 +222,11 @@ namespace FarosAPI.WebApi.API.HostAdmin
             }
 
             var tenant = os.CreateObject<CustomTenant>();
-            ApplyTenantFields(tenant, req);
+            ApplyTenantFields(tenant, req, normalizedBusinessType);
             tenant.ConnectionString = connectionString;
             os.CommitChanges();
 
-            return CreatedAtAction(nameof(GetTenant), new { id = tenant.Oid }, MapTenant(tenant));
+            return CreatedAtAction(nameof(GetTenant), new { id = tenant.Oid }, MapTenant(tenant, presets));
         }
 
         [HttpPut("tenants/{id:guid}")]
@@ -136,9 +236,13 @@ namespace FarosAPI.WebApi.API.HostAdmin
             if (req == null)
                 return BadRequest(new { Message = "Geçersiz istek gövdesi." });
 
+            var presets = TryLoadPresetsSafe();
             using var os = CreateHostObjectSpace<CustomTenant>();
             var tenant = os.GetObjectByKey<CustomTenant>(id);
             if (tenant == null) return NotFound();
+
+            if (!TryNormalizeBusinessTypeTag(req.BusinessTypeTag, tenant.BusinessTypeTag, isCreate: false, presets, out var normalizedBusinessType, out var btError))
+                return BadRequest(new { Code = "INVALID_BUSINESS_TYPE", Message = btError });
 
             var effectiveName = tenant.Name;
             if (!string.IsNullOrWhiteSpace(req.Name))
@@ -157,11 +261,11 @@ namespace FarosAPI.WebApi.API.HostAdmin
                     : BadRequest(new { Message = connError });
             }
 
-            ApplyTenantFields(tenant, req);
+            ApplyTenantFields(tenant, req, normalizedBusinessType);
             tenant.ConnectionString = connectionString;
             os.CommitChanges();
 
-            return Ok(MapTenant(tenant));
+            return Ok(MapTenant(tenant, presets));
         }
 
         [HttpDelete("tenants/{id:guid}")]
@@ -177,6 +281,97 @@ namespace FarosAPI.WebApi.API.HostAdmin
             os.CommitChanges();
             return NoContent();
         }
+
+        // ---------------- TENANT DRIVE ----------------
+
+        [HttpPost("tenants/{id:guid}/drive/test")]
+        public async Task<IActionResult> TestTenantDrive(Guid id, CancellationToken ct)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            return await RunTenantDriveActionAsync(id, async _ =>
+                Ok(await _driveService.TestConnectionAsync(ct)));
+        }
+
+        [HttpPost("tenants/{id:guid}/drive/test-write")]
+        public async Task<IActionResult> TestTenantDriveWrite(
+            Guid id,
+            [FromQuery] bool keepArtifacts = false,
+            CancellationToken ct = default)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            return await RunTenantDriveActionAsync(id, async ctx =>
+                Ok(await _driveService.RunWriteDeleteTestAsync(ctx.TenantName, keepArtifacts, ct)));
+        }
+
+        [HttpDelete("tenants/{id:guid}/drive/test-artifacts")]
+        public async Task<IActionResult> CleanupTenantDriveTestArtifacts(
+            Guid id,
+            [FromQuery] string folderId = null,
+            CancellationToken ct = default)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            return await RunTenantDriveActionAsync(id, async _ =>
+                Ok(await _driveService.CleanupTestArtifactsAsync(folderId, ct)));
+        }
+
+        [HttpPost("tenants/{id:guid}/drive/sync-presets")]
+        public async Task<IActionResult> SyncTenantDrivePresets(Guid id, CancellationToken ct)
+        {
+            if (!IsHostAdmin()) return ForbiddenHostOnly();
+
+            return await RunTenantDriveActionAsync(id, async ctx =>
+                Ok(await _driveService.SyncRootPresetsAsync(
+                    GetDrivePresetsFilePath(),
+                    ctx.BusinessTypeTag,
+                    ct)));
+        }
+
+        private async Task<IActionResult> RunTenantDriveActionAsync(
+            Guid tenantId,
+            Func<TenantDriveContext, Task<IActionResult>> action)
+        {
+            try
+            {
+                TenantDriveContext ctx;
+                using (var os = CreateHostObjectSpace<CustomTenant>())
+                {
+                    var tenant = os.GetObjectByKey<CustomTenant>(tenantId);
+                    if (tenant == null)
+                        return NotFound(new { Code = "TENANT_NOT_FOUND", Message = "Tenant bulunamadı." });
+
+                    if (string.IsNullOrWhiteSpace(tenant.DriveRootFolderId))
+                        return BadRequest(new { Code = "DRIVE_ROOT_MISSING", Message = "Bu tenant için DriveRootFolderId tanımlı değil." });
+
+                    ctx = new TenantDriveContext(tenant.Name, tenant.BusinessTypeTag);
+                    _driveService.Initialize(tenant);
+                }
+
+                return await action(ctx);
+            }
+            catch (GoogleApiException ex)
+            {
+                return StatusCode((int)ex.HttpStatusCode, new
+                {
+                    Code = "DRIVE_API_ERROR",
+                    StatusCode = (int)ex.HttpStatusCode,
+                    Message = ex.Error?.Message ?? ex.Message
+                });
+            }
+            catch (Exception ex) when (
+                ex is InvalidOperationException ||
+                ex is UserFriendlyException ||
+                ex is FileNotFoundException ||
+                ex is ArgumentException ||
+                ex is JsonException)
+            {
+                return BadRequest(new { Code = "DRIVE_CONFIG_ERROR", Message = ex.Message });
+            }
+        }
+
+        private sealed record TenantDriveContext(string TenantName, string BusinessTypeTag);
 
         // ---------------- TENANT MODULE SUBSCRIPTIONS ----------------
 
@@ -804,7 +999,10 @@ namespace FarosAPI.WebApi.API.HostAdmin
 
         // ---------------- MAPPERS ----------------
 
-        private static void ApplyTenantFields(CustomTenant tenant, CustomTenantUpsertRequest req)
+        private static void ApplyTenantFields(
+            CustomTenant tenant,
+            CustomTenantUpsertRequest req,
+            string normalizedBusinessType)
         {
             if (!string.IsNullOrWhiteSpace(req.Name))
                 tenant.Name = req.Name.Trim();
@@ -812,7 +1010,7 @@ namespace FarosAPI.WebApi.API.HostAdmin
             tenant.IsActive = req.IsActive;
             tenant.IsDemo = req.IsDemo;
             tenant.SubscriptionEndsOnUtc = NormalizeUtc(req.SubscriptionEndsOnUtc);
-            tenant.BusinessTypeTag = req.BusinessTypeTag?.Trim();
+            tenant.BusinessTypeTag = normalizedBusinessType;
             tenant.DefaultLanguage = string.IsNullOrWhiteSpace(req.DefaultLanguage) ? "tr" : req.DefaultLanguage.Trim();
             tenant.TimeZoneId = string.IsNullOrWhiteSpace(req.TimeZoneId) ? "Europe/Istanbul" : req.TimeZoneId.Trim();
             tenant.DriveAutoSync = req.DriveAutoSync;
@@ -840,9 +1038,21 @@ namespace FarosAPI.WebApi.API.HostAdmin
             cred.Notes = req.Notes?.Trim();
         }
 
-        private static CustomTenantDto MapTenant(CustomTenant t)
+        private static CustomTenantDto MapTenant(CustomTenant t, DriveRootPresetsCatalog presets)
         {
             var dbInfo = ParseConnectionInfo(t.ConnectionString);
+
+            var businessTypeLabel = string.IsNullOrWhiteSpace(t.BusinessTypeTag)
+                ? null
+                : presets?.BusinessTypes.FirstOrDefault(
+                    b => string.Equals(b.Code, t.BusinessTypeTag, StringComparison.OrdinalIgnoreCase))?.Label
+                  ?? t.BusinessTypeTag;
+
+            var driveOpenUrl = !string.IsNullOrWhiteSpace(t.DriveRootFolderUrl)
+                ? t.DriveRootFolderUrl.Trim()
+                : (!string.IsNullOrWhiteSpace(t.DriveRootFolderId)
+                    ? $"https://drive.google.com/drive/folders/{t.DriveRootFolderId.Trim()}"
+                    : null);
 
             return new CustomTenantDto
             {
@@ -852,10 +1062,12 @@ namespace FarosAPI.WebApi.API.HostAdmin
                 IsDemo = t.IsDemo,
                 SubscriptionEndsOnUtc = t.SubscriptionEndsOnUtc,
                 BusinessTypeTag = t.BusinessTypeTag,
+                BusinessTypeLabel = businessTypeLabel,
                 DefaultLanguage = t.DefaultLanguage,
                 TimeZoneId = t.TimeZoneId,
                 DriveRootFolderUrl = t.DriveRootFolderUrl,
                 DriveRootFolderId = t.DriveRootFolderId,
+                DriveOpenUrl = driveOpenUrl,
                 DriveAutoSync = t.DriveAutoSync,
                 DatabaseName = dbInfo.DatabaseName,
                 DatabaseServer = dbInfo.DatabaseServer,
