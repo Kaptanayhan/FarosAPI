@@ -8,6 +8,7 @@ namespace FarosAPI.WebApi.Common
         public static WebApiOptions AddCommonModule(this WebApiOptions options)
         {
             options.BusinessObject<DocumentSequence>();
+            options.BusinessObject<LookupItem>();
             return options;
         }
     }
