@@ -10,6 +10,7 @@ namespace FarosAPI.WebApi.Modules.SHIPS
         {
             // Ship.cs eklediysen üstteki using ile bu satırı aç:
             options.BusinessObject<Ship>();
+            options.BusinessObject<ShipHistory>();
             return options;
         }
     }

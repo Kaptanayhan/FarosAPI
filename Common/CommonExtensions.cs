@@ -9,6 +9,8 @@ namespace FarosAPI.WebApi.Common
         {
             options.BusinessObject<DocumentSequence>();
             options.BusinessObject<LookupItem>();
+            options.BusinessObject<LegalEntity>();
+            options.BusinessObject<BankAccount>();
             return options;
         }
     }
