@@ -88,21 +88,6 @@ public class LookupItem : CoreEntity
         set => SetPropertyValue(nameof(Description), ref _description, value);
     }
 
-    int _lookupPresetVersion;
-    public int LookupPresetVersion
-    {
-        get => _lookupPresetVersion;
-        set => SetPropertyValue(nameof(LookupPresetVersion), ref _lookupPresetVersion, value);
-    }
-
-    string _lookupPresetBusinessType;
-    [Size(80)]
-    public string LookupPresetBusinessType
-    {
-        get => _lookupPresetBusinessType;
-        set => SetPropertyValue(nameof(LookupPresetBusinessType), ref _lookupPresetBusinessType, value);
-    }
-
     protected override void OnSaving()
     {
         base.OnSaving();

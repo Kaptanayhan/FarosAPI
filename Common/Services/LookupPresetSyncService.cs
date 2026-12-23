@@ -121,12 +121,13 @@ public sealed class LookupPresetSyncService
             tenantDict.GetDataStoreSchema(typeof(LookupItem));
             var tenantProvider = XpoDefault.GetConnectionProvider(
                 tenant.ConnectionString,
-                AutoCreateOption.None,
+                AutoCreateOption.SchemaOnly,
                 out var tenantDispose);
 
             try
             {
                 using var tenantLayer = new SimpleDataLayer(tenantDict, tenantProvider);
+                tenantLayer.UpdateSchema(false, new[] { tenantDict.GetClassInfo(typeof(LookupItem)) });
                 using var tenantUow = new UnitOfWork(tenantLayer);
 
                 var existingKeys = new HashSet<(string Category, string Code)>();
@@ -184,7 +185,6 @@ public sealed class LookupPresetSyncService
             _logger.LogError(ex, "Lookup seed başarısız -> Tenant: {Tenant}", tenant.Name);
         }
     }
-
     private Dictionary<(string Category, string Code), FlatPresetItem> ResolveEffectiveItems(
         LookupPresetsFile file,
         string businessTypeCode)
