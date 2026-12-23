@@ -1,30 +1,30 @@
-﻿using DevExpress.Persistent.Base;
+﻿using DevExpress.ClipboardSource.SpreadsheetML;
+using DevExpress.Persistent.Base;
 using DevExpress.Xpo;
 using FarosAPI.WebApi.Common.Attributes;
 using FarosAPI.WebApi.Common.Entities;
 using FarosAPI.WebApi.Modules.COMPANIES.Entities;
+using System.Linq;
 
 namespace FarosAPI.WebApi.Modules.SHIPS.Entities;
 
 [DefaultClassOptions]
 [RefCodeConfig(
-    DefaultPrefixTemplate = "VSL", // [SERBEST] İlk açılışta gelen varsayılan önek (çarktan sonradan değiştirilebilir). Örn: "CMP"
-    DefaultSuffixTemplate = "", // [SERBEST] İlk açılışta gelen varsayılan sonek (yoksa "" bırak, çarktan da eklenebilir)
-    DefaultNumberPadding = 4,   // [SAYI] Varsayılan basamak sayısı (5 => 00001). Min 0, max 20
-    DynamicPrefixField = "",    // [TEKNİK] Dinamik önek alınacak gerçek kolon (örn: "City.Code" veya "Status"). Kullanmayacaksan "" bırak
-    DynamicSuffixField = ""   // [TEKNİK] Dinamik sonek alınacak gerçek kolon (örn: "Type"). Kullanmayacaksan "" bırak
+    DefaultPrefixTemplate = "VSL",
+    DefaultSuffixTemplate = "",
+    DefaultNumberPadding = 4,
+    DynamicPrefixField = "",
+    DynamicSuffixField = ""
 )]
 public class Ship : CoreEntity
 {
     public Ship(Session session) : base(session) { }
 
-    // RefCode otomatik üretilsin (DocumentSequence -> SHP-001...)
     protected override bool ShouldUseDynamicSequence() => true;
-
-    // --- 1. Temel Kimlik ---
 
     private string _vesselName;
     [Size(150)]
+    [Indexed]
     public string VesselName
     {
         get => _vesselName;
@@ -33,11 +33,20 @@ public class Ship : CoreEntity
 
     private string _imoNumber;
     [Size(7)]
-    [Indexed]
+    [Indexed("GCRecord", Unique = true)]
     public string ImoNumber
     {
         get => _imoNumber;
-        set => SetPropertyValue(nameof(ImoNumber), ref _imoNumber, value);
+        set => SetPropertyValue(nameof(ImoNumber), ref _imoNumber, NormalizeImo(value));
+    }
+
+    private string _officialNo;
+    [Size(50)]
+    [Indexed]
+    public string OfficialNo
+    {
+        get => _officialNo;
+        set => SetPropertyValue(nameof(OfficialNo), ref _officialNo, value);
     }
 
     private string _mmsi;
@@ -57,9 +66,6 @@ public class Ship : CoreEntity
         set => SetPropertyValue(nameof(CallSign), ref _callSign, value);
     }
 
-    // --- 2. Standart Kodlar (React JSON -> CodeSelect) ---
-
-    // React JSON: "BULK", "TANKER", "CONTAINER", "GENERAL_CARGO", "TUG" vb.
     private string _shipTypeCode;
     [Size(50)]
     [Indexed]
@@ -69,7 +75,6 @@ public class Ship : CoreEntity
         set => SetPropertyValue(nameof(ShipTypeCode), ref _shipTypeCode, value);
     }
 
-    // React JSON: "ACTIVE", "LAID_UP", "DRYDOCK", "SOLD", "SCRAPPED" vb.
     private string _statusCode;
     [Size(50)]
     [Indexed]
@@ -79,7 +84,6 @@ public class Ship : CoreEntity
         set => SetPropertyValue(nameof(StatusCode), ref _statusCode, value);
     }
 
-    // React JSON: "PA", "LR", "MH", "MT", "TR" vb.
     private string _flagCode;
     [Size(10)]
     [Indexed]
@@ -89,7 +93,6 @@ public class Ship : CoreEntity
         set => SetPropertyValue(nameof(FlagCode), ref _flagCode, value);
     }
 
-    // React JSON: "DNV", "LR", "BV", "ABS", "TL", "RINA", "NK" vb.
     private string _classSocietyCode;
     [Size(50)]
     public string ClassSocietyCode
@@ -97,8 +100,6 @@ public class Ship : CoreEntity
         get => _classSocietyCode;
         set => SetPropertyValue(nameof(ClassSocietyCode), ref _classSocietyCode, value);
     }
-
-    // --- 3. Teknik Bilgiler ---
 
     private int? _dwt;
     public int? DWT
@@ -112,6 +113,13 @@ public class Ship : CoreEntity
     {
         get => _grt;
         set => SetPropertyValue(nameof(GRT), ref _grt, value);
+    }
+
+    private int? _nrt;
+    public int? NRT
+    {
+        get => _nrt;
+        set => SetPropertyValue(nameof(NRT), ref _nrt, value);
     }
 
     private int? _enginePowerKW;
@@ -143,8 +151,6 @@ public class Ship : CoreEntity
         set => SetPropertyValue(nameof(Dimensions), ref _dimensions, value);
     }
 
-    // --- 4. İnşa ve Sicil ---
-
     private string _portOfRegistry;
     [Size(150)]
     public string PortOfRegistry
@@ -153,7 +159,6 @@ public class Ship : CoreEntity
         set => SetPropertyValue(nameof(PortOfRegistry), ref _portOfRegistry, value);
     }
 
-    // React ortak JSON: countries.json ("TR", "KR", "JP", "CN" vb.)
     private string _builtCountryCode;
     [Size(10)]
     public string BuiltCountryCode
@@ -168,8 +173,6 @@ public class Ship : CoreEntity
         get => _builtYear;
         set => SetPropertyValue(nameof(BuiltYear), ref _builtYear, value);
     }
-
-    // --- 5. Diğer ---
 
     private string _formerNames;
     [Size(SizeAttribute.Unlimited)]
@@ -187,9 +190,6 @@ public class Ship : CoreEntity
         set => SetPropertyValue(nameof(Description), ref _description, value);
     }
 
-    // --- 6. Firma İlişkileri ---
-
-    // Yasal armatör / SPV (Company.OwnedShips koleksiyonunun karşı ucu)
     private Company _ownerCompany;
     [Association("OwnerCompany-Ships")]
     public Company OwnerCompany
@@ -198,7 +198,6 @@ public class Ship : CoreEntity
         set => SetPropertyValue(nameof(OwnerCompany), ref _ownerCompany, value);
     }
 
-    // Teknik / ISM işletmeci (eski ManagementCompany)
     private Company _managerCompany;
     public Company ManagerCompany
     {
@@ -206,7 +205,6 @@ public class Ship : CoreEntity
         set => SetPropertyValue(nameof(ManagerCompany), ref _managerCompany, value);
     }
 
-    // Faturanın kesileceği firma (eski InvoiceCompany; boşsa React/iş kuralı Owner veya Manager'ı kullanır)
     private Company _billingCompany;
     public Company BillingCompany
     {
@@ -214,13 +212,15 @@ public class Ship : CoreEntity
         set => SetPropertyValue(nameof(BillingCompany), ref _billingCompany, value);
     }
 
-    // Holding / grup hesabı bazlı toplu takip ve filtreleme için
     private Company _mainCompany;
     public Company MainCompany
     {
         get => _mainCompany;
         set => SetPropertyValue(nameof(MainCompany), ref _mainCompany, value);
     }
+
+    [Association("Ship-History"), Aggregated]
+    public XPCollection<ShipHistory> History => GetCollection<ShipHistory>(nameof(History));
 
     protected override void OnChanged(string propertyName, object oldValue, object newValue)
     {
@@ -229,10 +229,16 @@ public class Ship : CoreEntity
         if (IsLoading || IsSaving)
             return;
 
-        // OwnerCompany seçilince MainCompany boşsa otomatik üst gruba (yoksa kendine) bağla
         if (propertyName == nameof(OwnerCompany) && OwnerCompany != null && MainCompany == null)
         {
             MainCompany = OwnerCompany.ParentCompany ?? OwnerCompany;
         }
+    }
+
+    private static string NormalizeImo(string value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var digits = new string(value.Where(char.IsDigit).ToArray());
+        return string.IsNullOrWhiteSpace(digits) ? null : digits;
     }
 }
