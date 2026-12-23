@@ -26,6 +26,14 @@ namespace FarosAPI.WebApi.HostAdmin.Shared
             set => SetPropertyValue(nameof(Name), ref _name, value);
         }
 
+        // True ise TenantModuleSubscription kaydı olmasa da tüm aktif tenant'lara açıktır (ör. CORE).
+        bool _isCore;
+        public bool IsCore
+        {
+            get => _isCore;
+            set => SetPropertyValue(nameof(IsCore), ref _isCore, value);
+        }
+
         bool _isActive = true;
         public bool IsActive
         {

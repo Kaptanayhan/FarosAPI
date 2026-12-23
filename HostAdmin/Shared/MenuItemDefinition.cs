@@ -63,5 +63,51 @@ namespace FarosAPI.WebApi.HostAdmin.Shared
             get => _sortOrder;
             set => SetPropertyValue(nameof(SortOrder), ref _sortOrder, value);
         }
+
+        private string menuArea = "main";
+        [Size(32)]
+        public string MenuArea
+        {
+            get => menuArea;
+            set => SetPropertyValue(nameof(MenuArea), ref menuArea, value);
+        }
+
+        private string itemKind = "item";
+        [Size(32)]
+        public string ItemKind
+        {
+            get => itemKind;
+            set => SetPropertyValue(nameof(ItemKind), ref itemKind, value);
+        }
+
+        private string iconKey;
+        [Size(64)]
+        public string IconKey
+        {
+            get => iconKey;
+            set => SetPropertyValue(nameof(IconKey), ref iconKey, value);
+        }
+
+        private string requiredScope = "tenant_user";
+        [Size(32)]
+        public string RequiredScope
+        {
+            get => requiredScope;
+            set => SetPropertyValue(nameof(RequiredScope), ref requiredScope, value);
+        }
+
+        private bool isPinned;
+        public bool IsPinned
+        {
+            get => isPinned;
+            set => SetPropertyValue(nameof(IsPinned), ref isPinned, value);
+        }
+
+        private bool isSystem;
+        public bool IsSystem
+        {
+            get => isSystem;
+            set => SetPropertyValue(nameof(IsSystem), ref isSystem, value);
+        }
     }
 }
