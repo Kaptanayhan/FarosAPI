@@ -3,15 +3,20 @@ using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.AspNetCore.DesignTime;
 using DevExpress.ExpressApp.Design;
 using DevExpress.ExpressApp.Utils;
+using Microsoft.Extensions.Logging;
 
 namespace FarosAPI.WebApi;
 
-public class Program : IDesignTimeApplicationFactory {
-    private static bool ContainsArgument(string[] args, string argument) {
+public class Program : IDesignTimeApplicationFactory
+{
+    private static bool ContainsArgument(string[] args, string argument)
+    {
         return args.Any(arg => arg.TrimStart('/').TrimStart('-').ToLower() == argument.ToLower());
     }
-    public static int Main(string[] args) {
-        if(ContainsArgument(args, "help") || ContainsArgument(args, "h")) {
+    public static int Main(string[] args)
+    {
+        if (ContainsArgument(args, "help") || ContainsArgument(args, "h"))
+        {
             Console.WriteLine("Updates the database when its version does not match the application's version.");
             Console.WriteLine();
             Console.WriteLine($"    {Assembly.GetExecutingAssembly().GetName().Name}.exe --updateDatabase [--forceUpdate --silent]");
@@ -23,22 +28,43 @@ public class Program : IDesignTimeApplicationFactory {
             Console.WriteLine($"            1 - {DBUpdaterStatus.UpdateError}");
             Console.WriteLine($"            2 - {DBUpdaterStatus.UpdateNotNeeded}");
         }
-        else {
+        else
+        {
             DevExpress.ExpressApp.FrameworkSettings.DefaultSettingsCompatibilityMode = DevExpress.ExpressApp.FrameworkSettingsCompatibilityMode.Latest;
             DevExpress.ExpressApp.Security.SecurityStrategy.AutoAssociationReferencePropertyMode = DevExpress.ExpressApp.Security.ReferenceWithoutAssociationPermissionsMode.AllMembers;
             IHost host = CreateHostBuilder(args).Build();
-            if(ContainsArgument(args, "updateDatabase")) {
-                using(var serviceScope = host.Services.CreateScope()) {
+            if (ContainsArgument(args, "updateDatabase"))
+            {
+                using (var serviceScope = host.Services.CreateScope())
+                {
                     return serviceScope.ServiceProvider.GetRequiredService<DevExpress.ExpressApp.Utils.IDBUpdater>().Update(ContainsArgument(args, "forceUpdate"), ContainsArgument(args, "silent"));
                 }
             }
-            else {
+            else
+            {
+                using (var serviceScope = host.Services.CreateScope())
+                {
+                    var logger = serviceScope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+                    try
+                    {
+                        logger.LogInformation("Otomatik DB şema güncellemesi başlıyor...");
+                        int result = serviceScope.ServiceProvider
+                            .GetRequiredService<DevExpress.ExpressApp.Utils.IDBUpdater>()
+                            .Update(true, true);
+                        logger.LogInformation("Otomatik DB şema güncellemesi bitti. Çıkış kodu: {Code}", result);
+                    }
+                    catch (Exception ex)
+                    {
+                        logger.LogError(ex, "Otomatik DB şema güncellemesi sırasında hata oluştu.");
+                    }
+                }
                 host.Run();
             }
         }
         return 0;
     }
-    XafApplication IDesignTimeApplicationFactory.Create() {
+    XafApplication IDesignTimeApplicationFactory.Create()
+    {
         IHostBuilder hostBuilder = CreateHostBuilder(Array.Empty<string>());
         return DesignTimeApplicationFactoryHelper.Create(hostBuilder);
     }
