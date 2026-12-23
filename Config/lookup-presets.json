@@ -1,0 +1,483 @@
+﻿{
+  "version": 1,
+  "commonCategories": {
+    "ENTITY_KIND": [
+      {
+        "code": "ORG",
+        "labelTr": "Tüzel Kişi / Kurum",
+        "labelEn": "Organization",
+        "color": "blue",
+        "sortOrder": 10,
+        "isSystem": true
+      },
+      {
+        "code": "PERSON",
+        "labelTr": "Bireysel / Gerçek Kişi",
+        "labelEn": "Individual",
+        "color": "slate",
+        "sortOrder": 20,
+        "isSystem": true
+      }
+    ],
+    "LANGUAGE": [
+      {
+        "code": "TR",
+        "labelTr": "Türkçe",
+        "labelEn": "Turkish",
+        "color": "slate",
+        "sortOrder": 10,
+        "isSystem": true
+      },
+      {
+        "code": "EN",
+        "labelTr": "İngilizce",
+        "labelEn": "English",
+        "color": "slate",
+        "sortOrder": 20,
+        "isSystem": true
+      }
+    ],
+    "CURRENCY": [
+      {
+        "code": "USD",
+        "labelTr": "ABD Doları",
+        "labelEn": "US Dollar",
+        "color": "emerald",
+        "sortOrder": 10,
+        "isSystem": false
+      },
+      {
+        "code": "EUR",
+        "labelTr": "Euro",
+        "labelEn": "Euro",
+        "color": "blue",
+        "sortOrder": 20,
+        "isSystem": false
+      },
+      {
+        "code": "TRY",
+        "labelTr": "Türk Lirası",
+        "labelEn": "Turkish Lira",
+        "color": "rose",
+        "sortOrder": 30,
+        "isSystem": false
+      }
+    ],
+    "COUNTRY": [
+      {
+        "code": "TR",
+        "labelTr": "Türkiye",
+        "labelEn": "Turkey",
+        "sortOrder": 10
+      },
+      {
+        "code": "GR",
+        "labelTr": "Yunanistan",
+        "labelEn": "Greece",
+        "sortOrder": 20
+      },
+      {
+        "code": "PA",
+        "labelTr": "Panama",
+        "labelEn": "Panama",
+        "sortOrder": 30
+      },
+      {
+        "code": "MH",
+        "labelTr": "Marshall Adaları",
+        "labelEn": "Marshall Islands",
+        "sortOrder": 40
+      },
+      {
+        "code": "LR",
+        "labelTr": "Liberya",
+        "labelEn": "Liberia",
+        "sortOrder": 50
+      },
+      {
+        "code": "MT",
+        "labelTr": "Malta",
+        "labelEn": "Malta",
+        "sortOrder": 60
+      },
+      {
+        "code": "SG",
+        "labelTr": "Singapur",
+        "labelEn": "Singapore",
+        "sortOrder": 70
+      },
+      {
+        "code": "CY",
+        "labelTr": "Kıbrıs",
+        "labelEn": "Cyprus",
+        "sortOrder": 80
+      },
+      {
+        "code": "NL",
+        "labelTr": "Hollanda",
+        "labelEn": "Netherlands",
+        "sortOrder": 90
+      },
+      {
+        "code": "GB",
+        "labelTr": "İngiltere",
+        "labelEn": "United Kingdom",
+        "sortOrder": 100
+      },
+      {
+        "code": "AE",
+        "labelTr": "BAE",
+        "labelEn": "UAE",
+        "sortOrder": 110
+      },
+      {
+        "code": "US",
+        "labelTr": "ABD",
+        "labelEn": "United States",
+        "sortOrder": 120
+      }
+    ],
+    "CONTACT_DEPARTMENT": [
+      {
+        "code": "MANAGEMENT",
+        "labelTr": "Yönetim",
+        "labelEn": "Management",
+        "color": "violet",
+        "sortOrder": 10
+      },
+      {
+        "code": "OPERATIONS",
+        "labelTr": "Operasyon",
+        "labelEn": "Operations",
+        "color": "blue",
+        "sortOrder": 20
+      },
+      {
+        "code": "FINANCE",
+        "labelTr": "Finans",
+        "labelEn": "Finance",
+        "color": "emerald",
+        "sortOrder": 30
+      }
+    ],
+    "COMPANY_GROUP": [
+      {
+        "code": "VIP",
+        "labelTr": "VIP",
+        "labelEn": "VIP",
+        "color": "amber",
+        "sortOrder": 10
+      },
+      {
+        "code": "HIGH_BUDGET",
+        "labelTr": "Yüksek Bütçe",
+        "labelEn": "High Budget",
+        "color": "emerald",
+        "sortOrder": 20
+      },
+      {
+        "code": "LOW_BUDGET",
+        "labelTr": "Düşük Bütçe",
+        "labelEn": "Low Budget",
+        "color": "slate",
+        "sortOrder": 30
+      }
+    ]
+  },
+  "businessTypes": [
+    {
+      "code": "Leadsmar",
+      "label": "Leadsmar",
+      "categories": {
+        "COMPANY_TYPE": [
+          {
+            "code": "MAIN",
+            "labelTr": "Ana Şirket",
+            "labelEn": "Main Company",
+            "color": "violet",
+            "sortOrder": 10
+          },
+          {
+            "code": "OWNER",
+            "labelTr": "Armatör",
+            "labelEn": "Ship Owner",
+            "color": "blue",
+            "sortOrder": 20,
+            "children": [
+              {
+                "code": "SPV",
+                "labelTr": "SPV / Tek Gemi Şirketi",
+                "labelEn": "SPV / Single Ship Co.",
+                "color": "slate",
+                "sortOrder": 21
+              }
+            ]
+          },
+          {
+            "code": "MANAGER",
+            "labelTr": "İşletmeci",
+            "labelEn": "Ship Manager",
+            "color": "emerald",
+            "sortOrder": 30
+          },
+          {
+            "code": "AGENCY",
+            "labelTr": "Acente",
+            "labelEn": "Agency",
+            "color": "amber",
+            "sortOrder": 40
+          },
+          {
+            "code": "CREW_AGENCY",
+            "labelTr": "Mürettebat Acentesi",
+            "labelEn": "Crew Agency",
+            "color": "amber",
+            "sortOrder": 50
+          },
+          {
+            "code": "SHIPYARD",
+            "labelTr": "Tersane",
+            "labelEn": "Shipyard",
+            "color": "slate",
+            "sortOrder": 60
+          },
+          {
+            "code": "CLASS",
+            "labelTr": "Klas Kuruluşu",
+            "labelEn": "Class Society",
+            "color": "violet",
+            "sortOrder": 70
+          },
+          {
+            "code": "SUPPLIER",
+            "labelTr": "Tedarikçi",
+            "labelEn": "Supplier",
+            "color": "slate",
+            "sortOrder": 80
+          }
+        ],
+        "COMPANY_GROUP": [
+          {
+            "code": "OWNERS",
+            "labelTr": "Armatörler",
+            "labelEn": "Owners",
+            "color": "blue",
+            "sortOrder": 40
+          },
+          {
+            "code": "MANAGERS",
+            "labelTr": "İşletmeciler",
+            "labelEn": "Managers",
+            "color": "emerald",
+            "sortOrder": 50
+          },
+          {
+            "code": "TR_OWNERS",
+            "labelTr": "TR Armatörler",
+            "labelEn": "TR Owners",
+            "color": "rose",
+            "sortOrder": 60
+          },
+          {
+            "code": "GR_MANAGERS",
+            "labelTr": "GR İşletmeciler",
+            "labelEn": "GR Managers",
+            "color": "blue",
+            "sortOrder": 70
+          }
+        ],
+        "CONTACT_DEPARTMENT": [
+          {
+            "code": "TECHNICAL",
+            "labelTr": "Teknik",
+            "labelEn": "Technical",
+            "color": "blue",
+            "sortOrder": 40
+          },
+          {
+            "code": "CREWING",
+            "labelTr": "Mürettebat",
+            "labelEn": "Crewing",
+            "color": "amber",
+            "sortOrder": 50
+          },
+          {
+            "code": "QHSE",
+            "labelTr": "Kalite / Emniyet",
+            "labelEn": "QHSE",
+            "color": "violet",
+            "sortOrder": 60
+          }
+        ],
+        "CONTACT_TITLE": [
+          {
+            "code": "DIRECTOR",
+            "labelTr": "Direktör",
+            "labelEn": "Director",
+            "color": "violet",
+            "sortOrder": 10
+          },
+          {
+            "code": "DPA",
+            "labelTr": "DPA",
+            "labelEn": "DPA",
+            "color": "rose",
+            "sortOrder": 20
+          },
+          {
+            "code": "SUPERINTENDENT",
+            "labelTr": "Teknik Müfettiş",
+            "labelEn": "Superintendent",
+            "color": "blue",
+            "sortOrder": 30
+          },
+          {
+            "code": "CAPTAIN",
+            "labelTr": "Kaptan",
+            "labelEn": "Captain",
+            "color": "amber",
+            "sortOrder": 40
+          },
+          {
+            "code": "CREW_MANAGER",
+            "labelTr": "Mürettebat Müdürü",
+            "labelEn": "Crew Manager",
+            "color": "emerald",
+            "sortOrder": 50
+          },
+          {
+            "code": "ACCOUNTING",
+            "labelTr": "Muhasebe",
+            "labelEn": "Accounting",
+            "color": "slate",
+            "sortOrder": 60
+          }
+        ]
+      }
+    },
+    {
+      "code": "CrewManagement",
+      "label": "Crew Management",
+      "extends": "Leadsmar",
+      "categories": {}
+    },
+    {
+      "code": "ShipSupply",
+      "label": "Ship Supply",
+      "categories": {
+        "COMPANY_TYPE": [
+          {
+            "code": "MAIN",
+            "labelTr": "Ana Şirket",
+            "labelEn": "Main Company",
+            "color": "violet",
+            "sortOrder": 10
+          },
+          {
+            "code": "OWNER",
+            "labelTr": "Armatör",
+            "labelEn": "Ship Owner",
+            "color": "blue",
+            "sortOrder": 20
+          },
+          {
+            "code": "SUPPLIER",
+            "labelTr": "Tedarikçi / Üretici",
+            "labelEn": "Supplier / Manufacturer",
+            "color": "emerald",
+            "sortOrder": 30
+          },
+          {
+            "code": "COURIER",
+            "labelTr": "Lojistik / Kurye",
+            "labelEn": "Logistics / Courier",
+            "color": "amber",
+            "sortOrder": 40
+          }
+        ],
+        "CONTACT_TITLE": [
+          {
+            "code": "PURCHASING",
+            "labelTr": "Satınalma",
+            "labelEn": "Purchasing",
+            "color": "blue",
+            "sortOrder": 10
+          },
+          {
+            "code": "WAREHOUSE",
+            "labelTr": "Depo / Sevkiyat",
+            "labelEn": "Warehouse",
+            "color": "amber",
+            "sortOrder": 20
+          },
+          {
+            "code": "ACCOUNTING",
+            "labelTr": "Muhasebe",
+            "labelEn": "Accounting",
+            "color": "slate",
+            "sortOrder": 30
+          }
+        ]
+      }
+    },
+    {
+      "code": "General",
+      "label": "General Company",
+      "categories": {
+        "COMPANY_TYPE": [
+          {
+            "code": "MAIN",
+            "labelTr": "Ana Şirket",
+            "labelEn": "Main Company",
+            "color": "violet",
+            "sortOrder": 10
+          },
+          {
+            "code": "CUSTOMER",
+            "labelTr": "Müşteri",
+            "labelEn": "Customer",
+            "color": "blue",
+            "sortOrder": 20
+          },
+          {
+            "code": "SUPPLIER",
+            "labelTr": "Tedarikçi",
+            "labelEn": "Supplier",
+            "color": "emerald",
+            "sortOrder": 30
+          },
+          {
+            "code": "PARTNER",
+            "labelTr": "İş Ortağı",
+            "labelEn": "Partner",
+            "color": "amber",
+            "sortOrder": 40
+          }
+        ],
+        "CONTACT_TITLE": [
+          {
+            "code": "DIRECTOR",
+            "labelTr": "Direktör / Yönetici",
+            "labelEn": "Director",
+            "color": "violet",
+            "sortOrder": 10
+          },
+          {
+            "code": "SALES",
+            "labelTr": "Satış",
+            "labelEn": "Sales",
+            "color": "blue",
+            "sortOrder": 20
+          },
+          {
+            "code": "ACCOUNTING",
+            "labelTr": "Muhasebe",
+            "labelEn": "Accounting",
+            "color": "slate",
+            "sortOrder": 30
+          }
+        ]
+      }
+    }
+  ]
+}

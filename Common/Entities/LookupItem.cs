@@ -11,9 +11,10 @@ public class LookupItem : CoreEntity
 
     // Örn: COMPANY_TYPE, ENTITY_KIND, COMPANY_GROUP, CONTACT_TITLE, CONTACT_DEPARTMENT, CURRENCY, LANGUAGE
     // İleride: SHIP_TYPE, FLAG_STATE, CREW_RANK, SHIP_CHANGE_TYPE, JOB_STATUS
+
     private string _category;
     [Size(60)]
-    [Indexed]
+    [Indexed("Code;GCRecord", Unique = true)]
     public string Category
     {
         get => _category;
@@ -85,6 +86,21 @@ public class LookupItem : CoreEntity
     {
         get => _description;
         set => SetPropertyValue(nameof(Description), ref _description, value);
+    }
+
+    int _lookupPresetVersion;
+    public int LookupPresetVersion
+    {
+        get => _lookupPresetVersion;
+        set => SetPropertyValue(nameof(LookupPresetVersion), ref _lookupPresetVersion, value);
+    }
+
+    string _lookupPresetBusinessType;
+    [Size(80)]
+    public string LookupPresetBusinessType
+    {
+        get => _lookupPresetBusinessType;
+        set => SetPropertyValue(nameof(LookupPresetBusinessType), ref _lookupPresetBusinessType, value);
     }
 
     protected override void OnSaving()

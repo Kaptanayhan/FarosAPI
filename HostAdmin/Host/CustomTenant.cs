@@ -23,7 +23,20 @@ namespace FarosAPI.WebApi.HostAdmin.Host
             get => _isDemo;
             set => SetPropertyValue(nameof(IsDemo), ref _isDemo, value);
         }
+        int _lookupPresetVersion;
+        public int LookupPresetVersion
+        {
+            get => _lookupPresetVersion;
+            set => SetPropertyValue(nameof(LookupPresetVersion), ref _lookupPresetVersion, value);
+        }
 
+        string _lookupPresetBusinessType;
+        [Size(80)]
+        public string LookupPresetBusinessType
+        {
+            get => _lookupPresetBusinessType;
+            set => SetPropertyValue(nameof(LookupPresetBusinessType), ref _lookupPresetBusinessType, value);
+        }
         // Firma aboneliği için tek bitiş tarihi (modüllerde ayrı expiry yok)
         DateTime? _subscriptionEndsOnUtc;
         public DateTime? SubscriptionEndsOnUtc

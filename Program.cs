@@ -51,6 +51,12 @@ public class Program : IDesignTimeApplicationFactory
                         int result = serviceScope.ServiceProvider
                             .GetRequiredService<DevExpress.ExpressApp.Utils.IDBUpdater>()
                             .Update(true, true);
+                        if (result != 1)
+                        {
+                            serviceScope.ServiceProvider
+                                .GetRequiredService<FarosAPI.WebApi.Common.Services.LookupPresetSyncService>()
+                                .SyncAllTenants();
+                        }
                         logger.LogInformation("Otomatik DB şema güncellemesi bitti. Çıkış kodu: {Code}", result);
                     }
                     catch (Exception ex)
