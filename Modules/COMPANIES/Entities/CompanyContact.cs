@@ -95,4 +95,11 @@ public class CompanyContact : CoreEntity
         get => _notes;
         set => SetPropertyValue(nameof(Notes), ref _notes, value);
     }
+    // Faz 5 hatırlatma motoru: süresi yaklaşan sertifika/belge özet mailini alsın mı?
+    private bool _receiveExpiryAlerts;
+    public bool ReceiveExpiryAlerts
+    {
+        get => _receiveExpiryAlerts;
+        set => SetPropertyValue(nameof(ReceiveExpiryAlerts), ref _receiveExpiryAlerts, value);
+    }
 }

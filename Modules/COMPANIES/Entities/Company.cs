@@ -5,24 +5,23 @@ using FarosAPI.WebApi.Common.Attributes;
 using FarosAPI.WebApi.Common.Entities;
 using FarosAPI.WebApi.Modules.SHIPS.Entities;
 using System;
-// ApplicationUser sınıfının bulunduğu namespace'i CoreEntity.cs içindekiyle aynı yap:
-// using FarosAPI.WebApi.BusinessObjects;
+using System.Collections.Generic;
 
 namespace FarosAPI.WebApi.Modules.COMPANIES.Entities;
 
 [DefaultClassOptions]
 [RefCodeConfig(
-    DefaultPrefixTemplate = "CMP", // [SERBEST] İlk açılışta gelen varsayılan önek (çarktan sonradan değiştirilebilir). Örn: "CMP"
-    DefaultSuffixTemplate = "", // [SERBEST] İlk açılışta gelen varsayılan sonek (yoksa "" bırak, çarktan da eklenebilir)
-    DefaultNumberPadding = 5,   // [SAYI] Varsayılan basamak sayısı (5 => 00001). Min 0, max 20
-    DynamicPrefixField = "",    // [TEKNİK] Dinamik önek alınacak gerçek kolon (örn: "City.Code" veya "Status"). Kullanmayacaksan "" bırak
-    DynamicSuffixField = ""   // [TEKNİK] Dinamik sonek alınacak gerçek kolon (örn: "Type"). Kullanmayacaksan "" bırak
+    DefaultPrefixTemplate = "CMP",
+    DefaultSuffixTemplate = "",
+    DefaultNumberPadding = 5,
+    DynamicPrefixField = "",
+    DynamicSuffixField = ""
 )]
 public class Company : CoreEntity
 {
     public Company(Session session) : base(session) { }
 
-    // RefCode otomatik üretilsin (DocumentSequence -> CMP-001...)
+    // RefCode otomatik üretilsin (DocumentSequence -> CMP-00001...)
     protected override bool ShouldUseDynamicSequence() => true;
 
     // --- 1. Kimlik ve Grup Yapısı ---
@@ -51,7 +50,7 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(ShortCode), ref _shortCode, value);
     }
 
-    // React JSON: "ORG" (Kurumsal) | "PERSON" (Bireysel - serbest sörveyör, danışman vb.)
+    // React JSON: "ORG" (Kurumsal) | "PERSON" (Bireysel)
     private string _entityKindCode = "ORG";
     [Size(20)]
     public string EntityKindCode
@@ -60,7 +59,7 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(EntityKindCode), ref _entityKindCode, value);
     }
 
-    // Denizcilik: 7 haneli IMO Company Number (ISM/DOC ve armatör/işletmeci takibi)
+    // Denizcilik: 7 haneli IMO Company Number
     private string _imoCompanyNumber;
     [Size(20)]
     public string ImoCompanyNumber
@@ -69,7 +68,16 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(ImoCompanyNumber), ref _imoCompanyNumber, value);
     }
 
-    // Eski sistemdeki IsMainCompany (tenant'ın kendi ana şirketi / grup merkezi)
+    // Ticaret sicil / tescil numarası (Panama, Marshall Islands, MERSIS vb.)
+    private string _registrationNumber;
+    [Size(80)]
+    public string RegistrationNumber
+    {
+        get => _registrationNumber;
+        set => SetPropertyValue(nameof(RegistrationNumber), ref _registrationNumber, value);
+    }
+
+    // Tenant'ın kendi ana şirketi (müşteri gruplarında ParentCompany null/dolu bağı kullanılır)
     private bool _isMainCompany;
     public bool IsMainCompany
     {
@@ -77,7 +85,7 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(IsMainCompany), ref _isMainCompany, value);
     }
 
-    // SubCompanies tablosunun yerini alan self-reference (Holding -> SPV / Şube)
+    // Holding / Grup -> Alt Firma / SPV self-reference bağı
     private Company _parentCompany;
     [Association("Company-ParentSubCompanies")]
     public Company ParentCompany
@@ -86,14 +94,14 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(ParentCompany), ref _parentCompany, value);
     }
 
-    // Not: Bilerek Aggregated değil; ana firma silinirse alt firmaların verisi uçmasın.
+    // Bilerek Aggregated değil; ana firma silinirse alt firmaların verisi uçmasın
     [Association("Company-ParentSubCompanies")]
     public XPCollection<Company> SubCompanies =>
         GetCollection<Company>(nameof(SubCompanies));
 
-    // --- 2. İş Kolu, Etiket ve Çoklu Rol ---
+    // --- 2. İş Kolu, Etiket (Grup) ve Çoklu Rol ---
 
-    // React JSON: "MAIN", "OWNER", "MANAGER", "AGENCY", "CREW_AGENCY", "SHIPYARD", "CLASS", "SUPPLIER" vb.
+    // React JSON: "MAIN", "OWNER", "MANAGER", "AGENCY", "CREW_AGENCY", "SHIPYARD", "CLASS", "SUPPLIER", "SPV" vb.
     private string _companyTypeCode;
     [Size(50)]
     [Indexed]
@@ -103,16 +111,15 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(CompanyTypeCode), ref _companyTypeCode, value);
     }
 
-    // Paneldeki "VIP", "Corporate" gibi gruplar/etiketler (React JSON çoklu seçim: "VIP,PRIORITY")
+    // Esnek gruplar / toplu mail etiketleri (ör. "VIP,TR_OWNERS,GR_MANAGERS")
     private string _groupTags;
-    [Size(200)]
+    [Size(500)]
     public string GroupTags
     {
         get => _groupTags;
         set => SetPropertyValue(nameof(GroupTags), ref _groupTags, value);
     }
 
-    // Tek firma hem armatör hem müşteri hem işletmeci olabilir; çift kayıt açılmaz
     private bool _isShipOwner;
     public bool IsShipOwner
     {
@@ -148,9 +155,22 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(IsCrewAgency), ref _isCrewAgency, value);
     }
 
-    // --- 3. Hesap Yönetimi ve Tercihler (Panel sağ kart & Profile) ---
+    private bool _isAgent;
+    public bool IsAgent
+    {
+        get => _isAgent;
+        set => SetPropertyValue(nameof(IsAgent), ref _isAgent, value);
+    }
 
-    // Client Info kartındaki ana sorumlu kişi (çoklu yönetici için aşağıdaki CompanyManager önerisine bak)
+    private bool _isSpv;
+    public bool IsSpv
+    {
+        get => _isSpv;
+        set => SetPropertyValue(nameof(IsSpv), ref _isSpv, value);
+    }
+
+    // --- 3. Hesap Yönetimi, Hatırlatma ve Tercihler ---
+
     private ApplicationUser _accountManager;
     public ApplicationUser AccountManager
     {
@@ -167,13 +187,38 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(DefaultLanguageCode), ref _defaultLanguageCode, value);
     }
 
-    // Müşteri/sözleşme başlangıç tarihi (Client Info kartındaki tarih)
     private DateTime? _clientSinceDate;
     public DateTime? ClientSinceDate
     {
         get => _clientSinceDate;
         set => SetPropertyValue(nameof(ClientSinceDate), ref _clientSinceDate, value);
     }
+
+    // Faz 5 hatırlatma motoru: firma bazlı otomatik süre uyarısı şalteri
+    private bool _sendExpiryReminders = true;
+    public bool SendExpiryReminders
+    {
+        get => _sendExpiryReminders;
+        set => SetPropertyValue(nameof(SendExpiryReminders), ref _sendExpiryReminders, value);
+    }
+
+    // Kart üstünde sabit operasyon / muhasebe uyarısı
+    private string _internalNotes;
+    [Size(1000)]
+    public string InternalNotes
+    {
+        get => _internalNotes;
+        set => SetPropertyValue(nameof(InternalNotes), ref _internalNotes, value);
+    }
+
+    // CoreEntity.cs içinde DriveFolderId zaten yoksa yorum satırından çıkar:
+    // private string _driveFolderId;
+    // [Size(128)]
+    // public string DriveFolderId
+    // {
+    //     get => _driveFolderId;
+    //     set => SetPropertyValue(nameof(DriveFolderId), ref _driveFolderId, value);
+    // }
 
     // --- 4. Vergi ve Fatura Bilgileri ---
 
@@ -185,7 +230,7 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(TaxOffice), ref _taxOffice, value);
     }
 
-    // VKN / TCKN / VAT / EORI
+    // VKN / TCKN / EORI
     private string _taxNumber;
     [Size(50)]
     [Indexed]
@@ -193,6 +238,31 @@ public class Company : CoreEntity
     {
         get => _taxNumber;
         set => SetPropertyValue(nameof(TaxNumber), ref _taxNumber, value);
+    }
+
+    // AB / yurtdışı VAT numarası
+    private string _vatNumber;
+    [Size(50)]
+    [Indexed]
+    public string VatNumber
+    {
+        get => _vatNumber;
+        set => SetPropertyValue(nameof(VatNumber), ref _vatNumber, value);
+    }
+
+    private bool _isVatExempt;
+    public bool IsVatExempt
+    {
+        get => _isVatExempt;
+        set => SetPropertyValue(nameof(IsVatExempt), ref _isVatExempt, value);
+    }
+
+    // Alt SPV işlerinde faturanın varsayılan olarak kesileceği firma
+    private Company _defaultBillToCompany;
+    public Company DefaultBillToCompany
+    {
+        get => _defaultBillToCompany;
+        set => SetPropertyValue(nameof(DefaultBillToCompany), ref _defaultBillToCompany, value);
     }
 
     // React JSON: "USD", "EUR", "TRY"
@@ -234,7 +304,6 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(BillingEmail), ref _billingEmail, value);
     }
 
-    // Profile sekmesindeki: "Fatura/teklif/ödeme belgelerinde ana kişi adını göster"
     private bool _showPrimaryContactOnDocs;
     public bool ShowPrimaryContactOnDocs
     {
@@ -242,7 +311,7 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(ShowPrimaryContactOnDocs), ref _showPrimaryContactOnDocs, value);
     }
 
-    // --- 5. Ana İletişim ve Adres (Harita dahil) ---
+    // --- 5. Ana İletişim ve Fatura/Kayıtlı Adres (Harita dahil) ---
 
     private string _phone;
     [Size(50)]
@@ -309,7 +378,6 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(CountryCode), ref _countryCode, value);
     }
 
-    // Sidebar'daki Map sekmesi için opsiyonel koordinat
     private double? _latitude;
     public double? Latitude
     {
@@ -324,15 +392,75 @@ public class Company : CoreEntity
         set => SetPropertyValue(nameof(Longitude), ref _longitude, value);
     }
 
-    // --- 6. Alt Koleksiyonlar ---
+    // --- 6. Kurye / Shipping Adresi (opsiyonel) ---
+
+    private string _courierAddress;
+    [Size(500)]
+    public string CourierAddress
+    {
+        get => _courierAddress;
+        set => SetPropertyValue(nameof(CourierAddress), ref _courierAddress, value);
+    }
+
+    private string _courierCity;
+    [Size(100)]
+    public string CourierCity
+    {
+        get => _courierCity;
+        set => SetPropertyValue(nameof(CourierCity), ref _courierCity, value);
+    }
+
+    private string _courierState;
+    [Size(100)]
+    public string CourierState
+    {
+        get => _courierState;
+        set => SetPropertyValue(nameof(CourierState), ref _courierState, value);
+    }
+
+    private string _courierPostalCode;
+    [Size(20)]
+    public string CourierPostalCode
+    {
+        get => _courierPostalCode;
+        set => SetPropertyValue(nameof(CourierPostalCode), ref _courierPostalCode, value);
+    }
+
+    private string _courierCountryCode;
+    [Size(10)]
+    public string CourierCountryCode
+    {
+        get => _courierCountryCode;
+        set => SetPropertyValue(nameof(CourierCountryCode), ref _courierCountryCode, value);
+    }
+
+    private string _courierAttentionTo;
+    [Size(150)]
+    public string CourierAttentionTo
+    {
+        get => _courierAttentionTo;
+        set => SetPropertyValue(nameof(CourierAttentionTo), ref _courierAttentionTo, value);
+    }
+
+    private string _courierPhone;
+    [Size(50)]
+    public string CourierPhone
+    {
+        get => _courierPhone;
+        set => SetPropertyValue(nameof(CourierPhone), ref _courierPhone, value);
+    }
+
+    // --- 7. Alt Koleksiyonlar ve İlişkiler ---
 
     [Association("Company-Contacts"), Aggregated]
     public XPCollection<CompanyContact> Contacts =>
         GetCollection<CompanyContact>(nameof(Contacts));
 
-    // Ship.cs hazır olduğunda açılacak (OwnerCompany / ManagerCompany / BillingCompany ayrımıyla):
-    // [Association("OwnerCompany-Ships")]
-    // public XPCollection<Ship> OwnedShips => GetCollection<Ship>(nameof(OwnedShips));
+    [Association("OwnerCompany-Ships")]
+    public XPCollection<Ship> OwnedShips =>
+        GetCollection<Ship>(nameof(OwnedShips));
+
+    // --- 8. İş Kuralları ve Korumalar ---
 
     protected override void OnChanged(string propertyName, object oldValue, object newValue)
     {
@@ -343,8 +471,42 @@ public class Company : CoreEntity
             CompanyTypeCode = "MAIN";
         }
     }
-    // --- 7. Reletions ---
 
-    [Association("OwnerCompany-Ships")]
-    public XPCollection<Ship> OwnedShips => GetCollection<Ship>(nameof(OwnedShips));
+    // Döngüsel üst-alt firma koruması (A -> A veya A -> B -> A zincirini engeller)
+    protected override void OnSaving()
+    {
+        base.OnSaving();
+
+        if (IsDeleted || ParentCompany == null)
+            return;
+
+        if (IsSameCompany(ParentCompany, this))
+            throw new InvalidOperationException("Bir firma kendisinin üst firması olamaz.");
+
+        var visited = new HashSet<Company>(ReferenceEqualityComparer.Instance) { this };
+        var current = ParentCompany;
+        int depth = 0;
+
+        while (current != null)
+        {
+            if (depth++ >= 25)
+                throw new InvalidOperationException("Firma hiyerarşisi en fazla 25 seviye derinliğinde olabilir.");
+
+            if (IsSameCompany(current, this) || !visited.Add(current))
+                throw new InvalidOperationException("Firma hiyerarşisinde döngüsel üst-alt firma bağlantısı oluşturulamaz.");
+
+            current = current.ParentCompany;
+        }
+    }
+
+    private bool IsSameCompany(Company a, Company b)
+    {
+        if (ReferenceEquals(a, b))
+            return true;
+
+        if (Session.IsNewObject(a) || Session.IsNewObject(b))
+            return false;
+
+        return Equals(Session.GetKeyValue(a), Session.GetKeyValue(b));
+    }
 }
