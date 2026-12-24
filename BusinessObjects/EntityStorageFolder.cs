@@ -1,9 +1,11 @@
-﻿using System;
+﻿using DevExpress.Persistent.Base;
 using DevExpress.Persistent.BaseImpl;
 using DevExpress.Xpo;
+using System;
 
 namespace FarosAPI.WebApi.BusinessObjects
 {
+    [DefaultClassOptions]
     [Persistent("EntityStorageFolder")]
     public class EntityStorageFolder : BaseObject
     {
