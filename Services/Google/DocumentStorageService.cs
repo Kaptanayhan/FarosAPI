@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using DevExpress.ExpressApp;
@@ -41,7 +42,7 @@ namespace FarosAPI.WebApi.Services.Google
             {
                 string rawName = seg.Type switch
                 {
-                    "static" => seg.Value,
+                    "static" => ResolveTemplate(seg.Value, entity, entityType),
                     "system" => seg.Value switch
                     {
                         "Year" => DateTime.UtcNow.Year.ToString(),
@@ -49,7 +50,7 @@ namespace FarosAPI.WebApi.Services.Google
                         _ => seg.Value
                     },
                     "field" => entityType.GetProperty(seg.Value)?.GetValue(entity)?.ToString() ?? "Unknown",
-                    _ => seg.Value
+                    _ => ResolveTemplate(seg.Value, entity, entityType)
                 };
 
                 string folderName = SanitizeFolderName(rawName);
@@ -65,12 +66,29 @@ namespace FarosAPI.WebApi.Services.Google
             return currentParentId;
         }
 
+        private static string ResolveTemplate(string template, object entity, Type entityType)
+        {
+            if (string.IsNullOrWhiteSpace(template))
+                return "Unnamed";
+
+            return Regex.Replace(template, @"\{([^}]+)\}", match =>
+            {
+                string key = match.Groups[1].Value.Trim();
+
+                if (key == "Year") return DateTime.UtcNow.Year.ToString();
+                if (key == "Month") return DateTime.UtcNow.Month.ToString("00");
+
+                var prop = entityType.GetProperty(key);
+                return prop?.GetValue(entity)?.ToString() ?? "Unknown";
+            });
+        }
+
         private static string SanitizeFolderName(string input)
         {
             if (string.IsNullOrWhiteSpace(input)) return "Unnamed";
             var invalid = new[] { '\\', '/', ':', '*', '?', '"', '<', '>', '|' };
             var clean = string.Concat(input.Trim().Select(c => invalid.Contains(c) ? '_' : c));
-            return clean.Replace("  ", " ").Replace(" ", "_");
+            return Regex.Replace(clean, @"\s+", " ").Trim();
         }
     }
 }
