@@ -1,5 +1,5 @@
 ﻿{
-  "version": 1,
+  "version": 2,
   "commonCategories": {
     "ENTITY_KIND": [
       {
@@ -351,6 +351,1138 @@
             "labelEn": "Accounting",
             "color": "slate",
             "sortOrder": 60
+          }
+        ],
+        "SHIP_TYPE": [
+          {
+            "code": "DRY_CARGO",
+            "labelTr": "Kuru Yük & Konteyner",
+            "labelEn": "Dry Cargo & Container",
+            "color": "blue",
+            "sortOrder": 10,
+            "children": [
+              {
+                "code": "BULK_CARRIER",
+                "labelTr": "Dökme Yük Gemisi",
+                "labelEn": "Bulk Carrier",
+                "color": "blue",
+                "sortOrder": 11
+              },
+              {
+                "code": "GENERAL_CARGO",
+                "labelTr": "Genel Kargo Gemisi",
+                "labelEn": "General Cargo Ship",
+                "color": "blue",
+                "sortOrder": 12
+              },
+              {
+                "code": "CONTAINER",
+                "labelTr": "Konteyner Gemisi",
+                "labelEn": "Container Ship",
+                "color": "blue",
+                "sortOrder": 13
+              },
+              {
+                "code": "REEFER",
+                "labelTr": "Soğutmalı Yük Gemisi",
+                "labelEn": "Refrigerated Cargo Ship (Reefer)",
+                "color": "blue",
+                "sortOrder": 14
+              },
+              {
+                "code": "HEAVY_LIFT",
+                "labelTr": "Ağır Yük Gemisi",
+                "labelEn": "Heavy Lift Vessel",
+                "color": "blue",
+                "sortOrder": 15
+              }
+            ]
+          },
+          {
+            "code": "TANKER",
+            "labelTr": "Tankerler",
+            "labelEn": "Tankers",
+            "color": "rose",
+            "sortOrder": 20,
+            "children": [
+              {
+                "code": "OIL_TANKER",
+                "labelTr": "Petrol Tankeri",
+                "labelEn": "Oil Tanker",
+                "color": "rose",
+                "sortOrder": 21
+              },
+              {
+                "code": "CHEM_TANKER",
+                "labelTr": "Kimyasal Tanker",
+                "labelEn": "Chemical Tanker",
+                "color": "rose",
+                "sortOrder": 22
+              },
+              {
+                "code": "OIL_CHEM_TANKER",
+                "labelTr": "Petrol / Kimyasal Tanker",
+                "labelEn": "Oil / Chemical Tanker",
+                "color": "rose",
+                "sortOrder": 23
+              },
+              {
+                "code": "LPG_TANKER",
+                "labelTr": "LPG Tankeri",
+                "labelEn": "LPG Carrier",
+                "color": "rose",
+                "sortOrder": 24
+              },
+              {
+                "code": "LNG_TANKER",
+                "labelTr": "LNG Tankeri",
+                "labelEn": "LNG Carrier",
+                "color": "rose",
+                "sortOrder": 25
+              }
+            ]
+          },
+          {
+            "code": "PASSENGER",
+            "labelTr": "Yolcu & Ro-Ro",
+            "labelEn": "Passenger & Ro-Ro",
+            "color": "emerald",
+            "sortOrder": 30,
+            "children": [
+              {
+                "code": "PASSENGER_SHIP",
+                "labelTr": "Yolcu Gemisi / Kruvaziyer",
+                "labelEn": "Passenger / Cruise Ship",
+                "color": "emerald",
+                "sortOrder": 31
+              },
+              {
+                "code": "RO_PAX",
+                "labelTr": "Ro-Pax (Yolcu + Araç)",
+                "labelEn": "Ro-Pax Ferry",
+                "color": "emerald",
+                "sortOrder": 32
+              },
+              {
+                "code": "RO_RO",
+                "labelTr": "Ro-Ro Yük Gemisi",
+                "labelEn": "Ro-Ro Cargo Ship",
+                "color": "emerald",
+                "sortOrder": 33
+              }
+            ]
+          },
+          {
+            "code": "OFFSHORE",
+            "labelTr": "Offshore & Destek Gemileri",
+            "labelEn": "Offshore & Support Vessels",
+            "color": "amber",
+            "sortOrder": 40,
+            "children": [
+              {
+                "code": "TUG",
+                "labelTr": "Römorkör",
+                "labelEn": "Tug Boat",
+                "color": "amber",
+                "sortOrder": 41
+              },
+              {
+                "code": "AHTS",
+                "labelTr": "AHTS",
+                "labelEn": "Anchor Handling Tug Supply",
+                "color": "amber",
+                "sortOrder": 42
+              },
+              {
+                "code": "PSV",
+                "labelTr": "Platform Destek Gemisi (PSV)",
+                "labelEn": "Platform Supply Vessel",
+                "color": "amber",
+                "sortOrder": 43
+              },
+              {
+                "code": "OFFSHORE_CREW",
+                "labelTr": "Mürettebat Transfer Gemisi (CTV)",
+                "labelEn": "Crew Transfer Vessel",
+                "color": "amber",
+                "sortOrder": 44
+              }
+            ]
+          },
+          {
+            "code": "SPECIAL",
+            "labelTr": "Özel Amaçlı Gemiler",
+            "labelEn": "Special Purpose Vessels",
+            "color": "slate",
+            "sortOrder": 50,
+            "children": [
+              {
+                "code": "DREDGER",
+                "labelTr": "Tarak Gemisi",
+                "labelEn": "Dredger",
+                "color": "slate",
+                "sortOrder": 51
+              },
+              {
+                "code": "CABLE_LAYER",
+                "labelTr": "Kablo Döşeme Gemisi",
+                "labelEn": "Cable Layer",
+                "color": "slate",
+                "sortOrder": 52
+              },
+              {
+                "code": "RESEARCH",
+                "labelTr": "Araştırma Gemisi",
+                "labelEn": "Research Vessel",
+                "color": "slate",
+                "sortOrder": 53
+              },
+              {
+                "code": "YACHT",
+                "labelTr": "Yat / Süperyat",
+                "labelEn": "Commercial / Private Yacht",
+                "color": "slate",
+                "sortOrder": 54
+              }
+            ]
+          }
+        ],
+        "DOC_TYPE_SHIP": [
+          {
+            "code": "STATUTORY_SOLAS",
+            "labelTr": "Yasal & SOLAS Sertifikaları",
+            "labelEn": "Statutory & SOLAS Certificates",
+            "color": "blue",
+            "sortOrder": 10,
+            "children": [
+              {
+                "code": "CERT_REGISTRY",
+                "labelTr": "Gemi Sicil / Bayrak Sertifikası",
+                "labelEn": "Certificate of Registry",
+                "color": "blue",
+                "sortOrder": 11
+              },
+              {
+                "code": "MSMC",
+                "labelTr": "Asgari Gemiadamı Donatım Belgesi",
+                "labelEn": "Minimum Safe Manning Certificate (MSMC)",
+                "color": "blue",
+                "sortOrder": 12
+              },
+              {
+                "code": "CSSC",
+                "labelTr": "Yük Gemisi İnşa Emniyet Sertifikası",
+                "labelEn": "Cargo Ship Safety Construction Certificate",
+                "color": "blue",
+                "sortOrder": 13
+              },
+              {
+                "code": "CSSE",
+                "labelTr": "Yük Gemisi Teçhizat Emniyet Sertifikası",
+                "labelEn": "Cargo Ship Safety Equipment Certificate (Form E)",
+                "color": "blue",
+                "sortOrder": 14
+              },
+              {
+                "code": "CSSR",
+                "labelTr": "Yük Gemisi Telsiz Emniyet Sertifikası",
+                "labelEn": "Cargo Ship Safety Radio Certificate (Form R)",
+                "color": "blue",
+                "sortOrder": 15
+              },
+              {
+                "code": "PSSC",
+                "labelTr": "Yolcu Gemisi Emniyet Sertifikası",
+                "labelEn": "Passenger Ship Safety Certificate",
+                "color": "blue",
+                "sortOrder": 16
+              },
+              {
+                "code": "ITC_1969",
+                "labelTr": "Uluslararası Tonilato Sertifikası",
+                "labelEn": "International Tonnage Certificate (ITC 69)",
+                "color": "blue",
+                "sortOrder": 17
+              },
+              {
+                "code": "RADIO_LICENCE",
+                "labelTr": "Gemi Telsiz İstasyon Ruhsatı",
+                "labelEn": "Ship Station Radio Licence",
+                "color": "blue",
+                "sortOrder": 18
+              },
+              {
+                "code": "CSR",
+                "labelTr": "Sürekli Özet Kayıt (CSR)",
+                "labelEn": "Continuous Synopsis Record (CSR)",
+                "color": "blue",
+                "sortOrder": 19
+              }
+            ]
+          },
+          {
+            "code": "CLASS_LOADLINE",
+            "labelTr": "Klas & Yükleme Sınırı",
+            "labelEn": "Class & Load Line",
+            "color": "violet",
+            "sortOrder": 20,
+            "children": [
+              {
+                "code": "CLASS_CERT",
+                "labelTr": "Klas Sertifikası (Gövde & Makine)",
+                "labelEn": "Certificate of Classification",
+                "color": "violet",
+                "sortOrder": 21
+              },
+              {
+                "code": "ILLC",
+                "labelTr": "Uluslararası Yükleme Sınırı Sertifikası",
+                "labelEn": "International Load Line Certificate (ILLC)",
+                "color": "violet",
+                "sortOrder": 22
+              },
+              {
+                "code": "LIFTING_GEAR",
+                "labelTr": "Kaldırma Teçhizatı Sertifikası (CG)",
+                "labelEn": "Lifting Appliances / Cargo Gear Register",
+                "color": "violet",
+                "sortOrder": 23
+              }
+            ]
+          },
+          {
+            "code": "MARPOL_ENV",
+            "labelTr": "MARPOL & Çevre Sertifikaları",
+            "labelEn": "MARPOL & Environmental",
+            "color": "emerald",
+            "sortOrder": 30,
+            "children": [
+              {
+                "code": "IOPP",
+                "labelTr": "Petrol Kirliliği Önleme Sertifikası (IOPP)",
+                "labelEn": "International Oil Pollution Prevention (IOPP)",
+                "color": "emerald",
+                "sortOrder": 31
+              },
+              {
+                "code": "IAPP",
+                "labelTr": "Hava Kirliliği Önleme Sertifikası (IAPP)",
+                "labelEn": "International Air Pollution Prevention (IAPP)",
+                "color": "emerald",
+                "sortOrder": 32
+              },
+              {
+                "code": "ISPP",
+                "labelTr": "Pis Su Kirliliği Önleme Sertifikası (ISPP)",
+                "labelEn": "International Sewage Pollution Prevention (ISPP)",
+                "color": "emerald",
+                "sortOrder": 33
+              },
+              {
+                "code": "IEE",
+                "labelTr": "Uluslararası Enerji Verimliliği Sertifikası (IEE)",
+                "labelEn": "International Energy Efficiency Certificate (IEE)",
+                "color": "emerald",
+                "sortOrder": 34
+              },
+              {
+                "code": "IBWM",
+                "labelTr": "Balast Suyu Yönetim Sertifikası (IBWM)",
+                "labelEn": "International Ballast Water Management Certificate",
+                "color": "emerald",
+                "sortOrder": 35
+              },
+              {
+                "code": "AFS",
+                "labelTr": "Zehirli Boya (AFS) Sertifikası",
+                "labelEn": "International Anti-Fouling System Certificate",
+                "color": "emerald",
+                "sortOrder": 36
+              },
+              {
+                "code": "NLS_COF",
+                "labelTr": "Zararlı Sıvı Madde / Uygunluk Sertifikası",
+                "labelEn": "Certificate of Fitness (IBC / IGC / NLS)",
+                "color": "emerald",
+                "sortOrder": 37
+              },
+              {
+                "code": "IHM_CERT",
+                "labelTr": "Tehlikeli Madde Envanteri (IHM)",
+                "labelEn": "Inventory of Hazardous Materials (IHM)",
+                "color": "emerald",
+                "sortOrder": 38
+              }
+            ]
+          },
+          {
+            "code": "ISM_ISPS_MLC",
+            "labelTr": "ISM, ISPS & MLC",
+            "labelEn": "ISM, ISPS & MLC",
+            "color": "amber",
+            "sortOrder": 40,
+            "children": [
+              {
+                "code": "SMC",
+                "labelTr": "Emniyet Yönetimi Sertifikası (SMC)",
+                "labelEn": "Safety Management Certificate (SMC)",
+                "color": "amber",
+                "sortOrder": 41
+              },
+              {
+                "code": "DOC_COPY",
+                "labelTr": "Uygunluk Belgesi Kopyası (DOC)",
+                "labelEn": "Document of Compliance (DOC Copy)",
+                "color": "amber",
+                "sortOrder": 42
+              },
+              {
+                "code": "ISSC",
+                "labelTr": "Uluslararası Gemi Güvenlik Sertifikası (ISSC)",
+                "labelEn": "International Ship Security Certificate (ISSC)",
+                "color": "amber",
+                "sortOrder": 43
+              },
+              {
+                "code": "MLC_CERT",
+                "labelTr": "Denizcilik Çalışma Sözleşmesi Sertifikası (MLC)",
+                "labelEn": "Maritime Labour Certificate (MLC)",
+                "color": "amber",
+                "sortOrder": 44
+              },
+              {
+                "code": "SSCEC",
+                "labelTr": "Gemi Sağlık / Farelerden Arındırma Belgesi",
+                "labelEn": "Ship Sanitation Control (Exemption) Certificate",
+                "color": "amber",
+                "sortOrder": 45
+              }
+            ]
+          },
+          {
+            "code": "INSURANCE_LIAB",
+            "labelTr": "Sigorta & Sorumluluk (P&I / CLC)",
+            "labelEn": "Insurance & Liability",
+            "color": "rose",
+            "sortOrder": 50,
+            "children": [
+              {
+                "code": "PI_CERT",
+                "labelTr": "P&I Sigorta Sertifikası",
+                "labelEn": "P&I Certificate of Entry",
+                "color": "rose",
+                "sortOrder": 51
+              },
+              {
+                "code": "CLC_OIL",
+                "labelTr": "CLC Petrol Kirliliği Sorumluluk Belgesi",
+                "labelEn": "CLC Certificate (Oil Pollution)",
+                "color": "rose",
+                "sortOrder": 52
+              },
+              {
+                "code": "BCC_BUNKER",
+                "labelTr": "Yakıt Kirliliği Sigorta Belgesi (Bunker)",
+                "labelEn": "Bunker Civil Liability Certificate (BCC)",
+                "color": "rose",
+                "sortOrder": 53
+              },
+              {
+                "code": "WRC",
+                "labelTr": "Enkaz Kaldırma Sigorta Belgesi (WRC)",
+                "labelEn": "Wreck Removal Convention Certificate (WRC)",
+                "color": "rose",
+                "sortOrder": 54
+              },
+              {
+                "code": "MLC_FIN_SEC",
+                "labelTr": "MLC Mali Teminat Belgesi (Reg. 2.5.2 / 4.2)",
+                "labelEn": "MLC Financial Security Certificates",
+                "color": "rose",
+                "sortOrder": 55
+              }
+            ]
+          },
+          {
+            "code": "PLANS_MANUALS",
+            "labelTr": "Onaylı Plan & Manueller",
+            "labelEn": "Approved Plans & Manuals",
+            "color": "slate",
+            "sortOrder": 60,
+            "children": [
+              {
+                "code": "SSP",
+                "labelTr": "Gemi Güvenlik Planı (SSP)",
+                "labelEn": "Ship Security Plan",
+                "color": "slate",
+                "sortOrder": 61
+              },
+              {
+                "code": "STABILITY",
+                "labelTr": "Denge (Stabilite) Kitapçığı",
+                "labelEn": "Stability Booklet",
+                "color": "slate",
+                "sortOrder": 62
+              },
+              {
+                "code": "DAMAGE_CTRL",
+                "labelTr": "Hasar Kontrol Planı",
+                "labelEn": "Damage Control Plan",
+                "color": "slate",
+                "sortOrder": 63
+              },
+              {
+                "code": "FIRE_CTRL",
+                "labelTr": "Yangın Kontrol Planı",
+                "labelEn": "Fire Control Plan",
+                "color": "slate",
+                "sortOrder": 64
+              },
+              {
+                "code": "TRAINING_MANUAL",
+                "labelTr": "Eğitim El Kitabı",
+                "labelEn": "Training Manual",
+                "color": "slate",
+                "sortOrder": 65
+              },
+              {
+                "code": "CARGO_SEC",
+                "labelTr": "Yük Bağlama El Kitabı (CSM)",
+                "labelEn": "Cargo Securing Manual",
+                "color": "slate",
+                "sortOrder": 66
+              },
+              {
+                "code": "SOPEP",
+                "labelTr": "Gemi Petrol Kirliliği Acil Planı (SOPEP)",
+                "labelEn": "Shipboard Oil Pollution Emergency Plan",
+                "color": "slate",
+                "sortOrder": 67
+              },
+              {
+                "code": "GARBAGE_PLAN",
+                "labelTr": "Çöp Yönetim Planı",
+                "labelEn": "Garbage Management Plan",
+                "color": "slate",
+                "sortOrder": 68
+              },
+              {
+                "code": "SEEMP",
+                "labelTr": "Gemi Enerji Verimliliği Yönetim Planı (SEEMP)",
+                "labelEn": "Ship Energy Efficiency Management Plan",
+                "color": "slate",
+                "sortOrder": 69
+              },
+              {
+                "code": "EEDI_FILE",
+                "labelTr": "EEDI Teknik Dosyası",
+                "labelEn": "EEDI Technical File",
+                "color": "slate",
+                "sortOrder": 70
+              },
+              {
+                "code": "NOX_FILE",
+                "labelTr": "NOx Teknik Dosyası",
+                "labelEn": "NOx Technical File",
+                "color": "slate",
+                "sortOrder": 71
+              },
+              {
+                "code": "COW_MANUAL",
+                "labelTr": "Ham Petrol Yıkama El Kitabı (COW)",
+                "labelEn": "Crude Oil Washing Manual",
+                "color": "slate",
+                "sortOrder": 72
+              },
+              {
+                "code": "STS_PLAN",
+                "labelTr": "Gemiden Gemiye Transfer Planı (STS)",
+                "labelEn": "Ship-to-Ship Operation Plan",
+                "color": "slate",
+                "sortOrder": 73
+              },
+              {
+                "code": "GRAIN_MANUAL",
+                "labelTr": "Tahıl Yükleme El Kitabı",
+                "labelEn": "Grain Loading Manual",
+                "color": "slate",
+                "sortOrder": 74
+              },
+              {
+                "code": "BULK_BOOKLET",
+                "labelTr": "Dökme Yük Gemisi Kitapçığı",
+                "labelEn": "Bulk Carrier Booklet",
+                "color": "slate",
+                "sortOrder": 75
+              },
+              {
+                "code": "BWMP",
+                "labelTr": "Balast Suyu Yönetim Planı (BWMP)",
+                "labelEn": "Ballast Water Management Plan",
+                "color": "slate",
+                "sortOrder": 76
+              },
+              {
+                "code": "RECOVERY_PLAN",
+                "labelTr": "Denizden İnsan Kurtarma Planı",
+                "labelEn": "Plans for Recovery of Persons from the Water",
+                "color": "slate",
+                "sortOrder": 77
+              },
+              {
+                "code": "ISM_MANUAL",
+                "labelTr": "Emniyet Yönetim Sistemi El Kitabı (SMS/ISM)",
+                "labelEn": "Safety Management System Manual",
+                "color": "slate",
+                "sortOrder": 78
+              },
+              {
+                "code": "GA_PLAN",
+                "labelTr": "Genel Yerleşim Planı (GA Plan)",
+                "labelEn": "General Arrangement Plan",
+                "color": "slate",
+                "sortOrder": 79
+              }
+            ]
+          },
+          {
+            "code": "STATEMENTS_LETTERS",
+            "labelTr": "Beyanlar, Muafiyetler & Resmi Yazılar",
+            "labelEn": "Statements, Exemptions & Letters",
+            "color": "slate",
+            "sortOrder": 80,
+            "children": [
+              {
+                "code": "CONFIRMATION",
+                "labelTr": "Teyit / Onay Mektubu",
+                "labelEn": "Confirmation Letter",
+                "color": "slate",
+                "sortOrder": 81
+              },
+              {
+                "code": "STATEMENT_COMPLIANCE",
+                "labelTr": "Uygunluk Beyanı (SoC)",
+                "labelEn": "Statement of Compliance",
+                "color": "slate",
+                "sortOrder": 82
+              },
+              {
+                "code": "EXEMPTION_LETTER",
+                "labelTr": "Muafiyet Yazısı / Sertifikası",
+                "labelEn": "Exemption Letter",
+                "color": "slate",
+                "sortOrder": 83
+              },
+              {
+                "code": "NO_OBJECTION",
+                "labelTr": "İtiraz Yoktur Yazısı",
+                "labelEn": "Letter of No Objection",
+                "color": "slate",
+                "sortOrder": 84
+              },
+              {
+                "code": "PERMIT",
+                "labelTr": "Çalışma / Seyir İzni",
+                "labelEn": "Permit to Operate",
+                "color": "slate",
+                "sortOrder": 85
+              },
+              {
+                "code": "SHORT_TERM",
+                "labelTr": "Kısa Süreli Beyan / Sertifika",
+                "labelEn": "Short Term Statement",
+                "color": "slate",
+                "sortOrder": 86
+              }
+            ]
+          }
+        ],
+        "CREW_RANK": [
+          {
+            "code": "DECK_OFFICER",
+            "labelTr": "Güverte Zabitleri",
+            "labelEn": "Deck Officers",
+            "color": "blue",
+            "sortOrder": 10,
+            "children": [
+              {
+                "code": "MASTER",
+                "labelTr": "Kaptan (STCW II/2)",
+                "labelEn": "Master (STCW II/2)",
+                "color": "blue",
+                "sortOrder": 11
+              },
+              {
+                "code": "CHIEF_OFF",
+                "labelTr": "Birinci Zabit / İkinci Kaptan (STCW II/2)",
+                "labelEn": "Chief Officer (STCW II/2)",
+                "color": "blue",
+                "sortOrder": 12
+              },
+              {
+                "code": "SECOND_OFF",
+                "labelTr": "İkinci Zabit (STCW II/1)",
+                "labelEn": "Second Officer (STCW II/1)",
+                "color": "blue",
+                "sortOrder": 13
+              },
+              {
+                "code": "THIRD_OFF",
+                "labelTr": "Üçüncü Zabit (STCW II/1)",
+                "labelEn": "Third Officer (STCW II/1)",
+                "color": "blue",
+                "sortOrder": 14
+              },
+              {
+                "code": "DECK_CADET",
+                "labelTr": "Güverte Stajyeri (TRB)",
+                "labelEn": "Deck Cadet (TRB)",
+                "color": "blue",
+                "sortOrder": 15
+              }
+            ]
+          },
+          {
+            "code": "ENGINE_OFFICER",
+            "labelTr": "Makine Zabitleri",
+            "labelEn": "Engine Officers",
+            "color": "violet",
+            "sortOrder": 20,
+            "children": [
+              {
+                "code": "CHIEF_ENG",
+                "labelTr": "Başmühendis (STCW III/2)",
+                "labelEn": "Chief Engineer (STCW III/2)",
+                "color": "violet",
+                "sortOrder": 21
+              },
+              {
+                "code": "SECOND_ENG",
+                "labelTr": "İkinci Mühendis (STCW III/2)",
+                "labelEn": "Second Engineer (STCW III/2)",
+                "color": "violet",
+                "sortOrder": 22
+              },
+              {
+                "code": "THIRD_ENG",
+                "labelTr": "Üçüncü Mühendis (STCW III/1)",
+                "labelEn": "Third Engineer (STCW III/1)",
+                "color": "violet",
+                "sortOrder": 23
+              },
+              {
+                "code": "FOURTH_ENG",
+                "labelTr": "Dördüncü Mühendis (STCW III/1)",
+                "labelEn": "Fourth Engineer (STCW III/1)",
+                "color": "violet",
+                "sortOrder": 24
+              },
+              {
+                "code": "ETO",
+                "labelTr": "Elektrik-Elektronik Zabiti (STCW III/6)",
+                "labelEn": "Electro-Technical Officer (STCW III/6)",
+                "color": "violet",
+                "sortOrder": 25
+              },
+              {
+                "code": "ENGINE_CADET",
+                "labelTr": "Makine Stajyeri (TRB)",
+                "labelEn": "Engine Cadet (TRB)",
+                "color": "violet",
+                "sortOrder": 26
+              }
+            ]
+          },
+          {
+            "code": "DECK_RATING",
+            "labelTr": "Güverte Personeli",
+            "labelEn": "Deck Ratings",
+            "color": "emerald",
+            "sortOrder": 30,
+            "children": [
+              {
+                "code": "BOSUN",
+                "labelTr": "Güverte Lostromosu (STCW II/5)",
+                "labelEn": "Boatswain / Bosun (STCW II/5)",
+                "color": "emerald",
+                "sortOrder": 31
+              },
+              {
+                "code": "AB",
+                "labelTr": "Usta Gemici / AB (STCW II/5)",
+                "labelEn": "Able Seafarer Deck (STCW II/5)",
+                "color": "emerald",
+                "sortOrder": 32
+              },
+              {
+                "code": "OS",
+                "labelTr": "Gemici / OS (STCW II/4)",
+                "labelEn": "Ordinary Seaman (STCW II/4)",
+                "color": "emerald",
+                "sortOrder": 33
+              },
+              {
+                "code": "PUMPMAN",
+                "labelTr": "Pompacı (STCW II/5 + V/1-1)",
+                "labelEn": "Pumpman (STCW II/5 + V/1-1)",
+                "color": "emerald",
+                "sortOrder": 34
+              }
+            ]
+          },
+          {
+            "code": "ENGINE_RATING",
+            "labelTr": "Makine Personeli",
+            "labelEn": "Engine Ratings",
+            "color": "amber",
+            "sortOrder": 40,
+            "children": [
+              {
+                "code": "FITTER",
+                "labelTr": "Fiter / Kaynakçı (STCW III/4-III/5)",
+                "labelEn": "Fitter (STCW III/4-III/5)",
+                "color": "amber",
+                "sortOrder": 41
+              },
+              {
+                "code": "OILER",
+                "labelTr": "Yağcı / Motorman (STCW III/5)",
+                "labelEn": "Able Seafarer Engine (STCW III/5)",
+                "color": "amber",
+                "sortOrder": 42
+              },
+              {
+                "code": "WIPER",
+                "labelTr": "Silici / Wiper (STCW III/4)",
+                "labelEn": "Wiper (STCW III/4)",
+                "color": "amber",
+                "sortOrder": 43
+              },
+              {
+                "code": "ETR",
+                "labelTr": "Elektrik Tayfası (STCW III/7)",
+                "labelEn": "Electro-Technical Rating (STCW III/7)",
+                "color": "amber",
+                "sortOrder": 44
+              }
+            ]
+          },
+          {
+            "code": "CATERING",
+            "labelTr": "Kamara & Mutfak",
+            "labelEn": "Catering Department",
+            "color": "slate",
+            "sortOrder": 50,
+            "children": [
+              {
+                "code": "CHIEF_COOK",
+                "labelTr": "Aşçıbaşı (MLC 3.2)",
+                "labelEn": "Chief Cook (MLC 3.2)",
+                "color": "slate",
+                "sortOrder": 51
+              },
+              {
+                "code": "MESSMAN",
+                "labelTr": "Kamarot (STCW VI/1)",
+                "labelEn": "Messman / Steward (STCW VI/1)",
+                "color": "slate",
+                "sortOrder": 52
+              }
+            ]
+          }
+        ],
+        "DOC_TYPE_CREW": [
+          {
+            "code": "IDENTITY",
+            "labelTr": "Kimlik & Sağlık Belgeleri",
+            "labelEn": "Identity & Medical",
+            "color": "blue",
+            "sortOrder": 10,
+            "children": [
+              {
+                "code": "PASSPORT",
+                "labelTr": "Pasaport",
+                "labelEn": "Passport",
+                "color": "blue",
+                "sortOrder": 11
+              },
+              {
+                "code": "SEAMANS_BOOK",
+                "labelTr": "Gemiadamı Cüzdanı (SB / CDC)",
+                "labelEn": "Seaman's Book / CDC",
+                "color": "blue",
+                "sortOrder": 12
+              },
+              {
+                "code": "MEDICAL_CERT",
+                "labelTr": "Gemiadamı Sağlık Raporu (STCW I/9)",
+                "labelEn": "Medical Fitness Certificate (STCW I/9)",
+                "color": "blue",
+                "sortOrder": 13
+              },
+              {
+                "code": "YELLOW_FEVER",
+                "labelTr": "Sarıhumma Aşısı (ICVP)",
+                "labelEn": "Yellow Fever Vaccination",
+                "color": "blue",
+                "sortOrder": 14
+              },
+              {
+                "code": "VISA",
+                "labelTr": "Vize (Schengen / ABD C1/D)",
+                "labelEn": "Visa",
+                "color": "blue",
+                "sortOrder": 15
+              }
+            ]
+          },
+          {
+            "code": "COC_COP",
+            "labelTr": "Yeterlilik & Onay Belgeleri (CoC / CoP)",
+            "labelEn": "CoC & Endorsements",
+            "color": "violet",
+            "sortOrder": 20,
+            "children": [
+              {
+                "code": "COC",
+                "labelTr": "Yeterlilik Belgesi / CoC (STCW II/III)",
+                "labelEn": "Certificate of Competency (CoC)",
+                "color": "violet",
+                "sortOrder": 21
+              },
+              {
+                "code": "FLAG_ENDORSEMENT",
+                "labelTr": "Bayrak Onay Belgesi / CRA (STCW I/10)",
+                "labelEn": "Flag State Endorsement (CoE / CRA)",
+                "color": "violet",
+                "sortOrder": 22
+              },
+              {
+                "code": "COP_RFPNW",
+                "labelTr": "Güverte Vardiya Tayfası / RFPNW (STCW II/4)",
+                "labelEn": "RFPNW (STCW II/4)",
+                "color": "violet",
+                "sortOrder": 23
+              },
+              {
+                "code": "COP_AB_DECK",
+                "labelTr": "Usta Gemici / AB Deck (STCW II/5)",
+                "labelEn": "Able Seafarer Deck (STCW II/5)",
+                "color": "violet",
+                "sortOrder": 24
+              },
+              {
+                "code": "COP_RFPEW",
+                "labelTr": "Makine Vardiya Tayfası / RFPEW (STCW III/4)",
+                "labelEn": "RFPEW (STCW III/4)",
+                "color": "violet",
+                "sortOrder": 25
+              },
+              {
+                "code": "COP_AB_ENGINE",
+                "labelTr": "Makine Usta Tayfası / AB Engine (STCW III/5)",
+                "labelEn": "Able Seafarer Engine (STCW III/5)",
+                "color": "violet",
+                "sortOrder": 26
+              }
+            ]
+          },
+          {
+            "code": "SAFETY_VI",
+            "labelTr": "Temel & İleri Güvenlik (STCW VI)",
+            "labelEn": "Safety & Emergency (STCW VI)",
+            "color": "amber",
+            "sortOrder": 30,
+            "children": [
+              {
+                "code": "BST",
+                "labelTr": "Temel Emniyet Eğitimi / BST (STCW VI/1)",
+                "labelEn": "Basic Safety Training (STCW VI/1)",
+                "color": "amber",
+                "sortOrder": 31
+              },
+              {
+                "code": "PSCRB",
+                "labelTr": "Can Kurtarma Araçları / PSCRB (STCW VI/2-1)",
+                "labelEn": "PSCRB (STCW VI/2-1)",
+                "color": "amber",
+                "sortOrder": 32
+              },
+              {
+                "code": "FRB",
+                "labelTr": "Hızlı Can Kurtarma Botu / FRB (STCW VI/2-2)",
+                "labelEn": "Fast Rescue Boats (STCW VI/2-2)",
+                "color": "amber",
+                "sortOrder": 33
+              },
+              {
+                "code": "AFF",
+                "labelTr": "İleri Yangınla Mücadele / AFF (STCW VI/3)",
+                "labelEn": "Advanced Fire Fighting (STCW VI/3)",
+                "color": "amber",
+                "sortOrder": 34
+              },
+              {
+                "code": "MFA",
+                "labelTr": "Tıbbi İlk Yardım / MFA (STCW VI/4-1)",
+                "labelEn": "Medical First Aid (STCW VI/4-1)",
+                "color": "amber",
+                "sortOrder": 35
+              },
+              {
+                "code": "MECA",
+                "labelTr": "Tıbbi Bakım / Medical Care (STCW VI/4-2)",
+                "labelEn": "Medical Care On Board (STCW VI/4-2)",
+                "color": "amber",
+                "sortOrder": 36
+              },
+              {
+                "code": "SSO",
+                "labelTr": "Gemi Güvenlik Zabiti / SSO (STCW VI/5)",
+                "labelEn": "Ship Security Officer (STCW VI/5)",
+                "color": "amber",
+                "sortOrder": 37
+              },
+              {
+                "code": "PSA",
+                "labelTr": "Güvenlik Farkındalık / PSA (STCW VI/6-1)",
+                "labelEn": "Security Awareness (STCW VI/6-1)",
+                "color": "amber",
+                "sortOrder": 38
+              },
+              {
+                "code": "DSD",
+                "labelTr": "Belirlenmiş Güvenlik Görevleri / DSD (STCW VI/6-2)",
+                "labelEn": "Designated Security Duties (STCW VI/6-2)",
+                "color": "amber",
+                "sortOrder": 39
+              }
+            ]
+          },
+          {
+            "code": "NAV_GMDSS",
+            "labelTr": "Seyir & GMDSS",
+            "labelEn": "Navigation & GMDSS",
+            "color": "emerald",
+            "sortOrder": 40,
+            "children": [
+              {
+                "code": "GMDSS_GOC",
+                "labelTr": "GMDSS GOC Telsiz Operatörü (STCW IV/2)",
+                "labelEn": "GMDSS GOC (STCW IV/2)",
+                "color": "emerald",
+                "sortOrder": 41
+              },
+              {
+                "code": "ECDIS",
+                "labelTr": "ECDIS Generic (STCW II/1-II/2)",
+                "labelEn": "ECDIS Generic (STCW II/1-II/2)",
+                "color": "emerald",
+                "sortOrder": 42
+              },
+              {
+                "code": "BRM",
+                "labelTr": "Köprüüstü Kaynak Yönetimi / BRM (STCW II/1-II/2)",
+                "labelEn": "Bridge Resource Management (BRM)",
+                "color": "emerald",
+                "sortOrder": 43
+              },
+              {
+                "code": "ERM",
+                "labelTr": "Makine Kaynak Yönetimi / ERM (STCW III/1-III/2)",
+                "labelEn": "Engine Room Resource Management (ERM)",
+                "color": "emerald",
+                "sortOrder": 44
+              },
+              {
+                "code": "RADAR_ARPA",
+                "labelTr": "Radar & ARPA (STCW II/1-II/2)",
+                "labelEn": "Radar & ARPA",
+                "color": "emerald",
+                "sortOrder": 45
+              }
+            ]
+          },
+          {
+            "code": "TANKER_V",
+            "labelTr": "Tanker Sertifikaları (STCW V/1)",
+            "labelEn": "Tanker Endorsements (STCW V/1)",
+            "color": "rose",
+            "sortOrder": 50,
+            "children": [
+              {
+                "code": "TANKER_BT_OC",
+                "labelTr": "Petrol & Kimyasal Temel (STCW V/1-1-1)",
+                "labelEn": "Basic Oil & Chemical Tanker (STCW V/1-1-1)",
+                "color": "rose",
+                "sortOrder": 51
+              },
+              {
+                "code": "TANKER_AT_OIL",
+                "labelTr": "Petrol Tankeri İleri (STCW V/1-1-2)",
+                "labelEn": "Advanced Oil Tanker (STCW V/1-1-2)",
+                "color": "rose",
+                "sortOrder": 52
+              },
+              {
+                "code": "TANKER_AT_CHEM",
+                "labelTr": "Kimyasal Tanker İleri (STCW V/1-1-3)",
+                "labelEn": "Advanced Chemical Tanker (STCW V/1-1-3)",
+                "color": "rose",
+                "sortOrder": 53
+              },
+              {
+                "code": "TANKER_BT_GAS",
+                "labelTr": "Gaz Tankeri Temel (STCW V/1-2-1)",
+                "labelEn": "Basic Liquefied Gas Tanker (STCW V/1-2-1)",
+                "color": "rose",
+                "sortOrder": 54
+              },
+              {
+                "code": "TANKER_AT_GAS",
+                "labelTr": "Gaz Tankeri İleri (STCW V/1-2-2)",
+                "labelEn": "Advanced Liquefied Gas Tanker (STCW V/1-2-2)",
+                "color": "rose",
+                "sortOrder": 55
+              }
+            ]
+          },
+          {
+            "code": "SPECIAL_MLC",
+            "labelTr": "Diğer Özel Sertifikalar",
+            "labelEn": "Special & MLC Certificates",
+            "color": "slate",
+            "sortOrder": 60,
+            "children": [
+              {
+                "code": "COOK_CERT",
+                "labelTr": "Gemi Aşçısı Sertifikası (MLC 3.2)",
+                "labelEn": "Ship's Cook Certificate (MLC 3.2)",
+                "color": "slate",
+                "sortOrder": 61
+              },
+              {
+                "code": "HIGH_VOLTAGE",
+                "labelTr": "Yüksek Voltaj Eğitimi (STCW III/2-III/6)",
+                "labelEn": "High Voltage Training",
+                "color": "slate",
+                "sortOrder": 62
+              },
+              {
+                "code": "HELMS",
+                "labelTr": "Liderlik & Yönetim / HELM (STCW II/2-III/2)",
+                "labelEn": "Leadership & Managerial Skills (HELM)",
+                "color": "slate",
+                "sortOrder": 63
+              },
+              {
+                "code": "POLAR_CODE",
+                "labelTr": "Kutup Suları / Polar Code (STCW V/4)",
+                "labelEn": "Polar Waters Certificate (STCW V/4)",
+                "color": "slate",
+                "sortOrder": 64
+              }
+            ]
           }
         ]
       }
