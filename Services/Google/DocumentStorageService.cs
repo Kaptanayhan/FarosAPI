@@ -29,8 +29,23 @@ namespace FarosAPI.WebApi.Services.Google
             CancellationToken ct = default)
         {
             var entityType = entity.GetType();
+            var entityOid = (Guid)(entityType.GetProperty("Oid")?.GetValue(entity) ?? Guid.Empty);
+
             using var os = _objectSpaceFactory.CreateObjectSpace(typeof(StoragePathRule));
 
+            // 1. Önce DB'de kayıtlı mı kontrol et (varsa Drive API'ye hiç gitme)
+            if (entityOid != Guid.Empty)
+            {
+                var existing = os.GetObjectsQuery<EntityStorageFolder>()
+                    .FirstOrDefault(x => x.EntityName == entityType.Name
+                                      && x.EntityOid == entityOid
+                                      && x.RuleKey == ruleKey);
+
+                if (existing != null && !string.IsNullOrWhiteSpace(existing.FolderId))
+                    return existing.FolderId;
+            }
+
+            // 2. Yoksa kuralı al ve Drive'da oluştur
             var rule = os.GetObjectsQuery<StoragePathRule>()
                 .FirstOrDefault(r => r.EntityName == entityType.Name && r.RuleKey == ruleKey && r.IsActive)
                 ?? throw new InvalidOperationException($"{entityType.Name} ({ruleKey}) için klasör kuralı tanımlı değil.");
@@ -61,6 +76,19 @@ namespace FarosAPI.WebApi.Services.Google
                     ct: ct);
 
                 currentParentId = result.Id;
+            }
+
+            // 3. Oluşan son klasörün ID ve URL'sini DB'ye kaydet
+            if (entityOid != Guid.Empty && !string.IsNullOrWhiteSpace(currentParentId))
+            {
+                var record = os.CreateObject<EntityStorageFolder>();
+                record.EntityName = entityType.Name;
+                record.EntityOid = entityOid;
+                record.RuleKey = ruleKey;
+                record.FolderId = currentParentId;
+                record.FolderUrl = $"https://drive.google.com/drive/folders/{currentParentId}";
+                record.LastSyncedAtUtc = DateTime.UtcNow;
+                os.CommitChanges();
             }
 
             return currentParentId;

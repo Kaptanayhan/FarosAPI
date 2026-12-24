@@ -4,6 +4,7 @@ using FarosAPI.WebApi.BusinessObjects.Attributes;
 using FarosAPI.WebApi.Services.Google;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -13,7 +14,6 @@ using System.Threading.Tasks;
 
 namespace FarosAPI.WebApi.Controllers
 {
-    
     [Authorize]
     [ApiController]
     [Route("api/storage-rules")]
@@ -102,6 +102,39 @@ namespace FarosAPI.WebApi.Controllers
 
             os.CommitChanges();
             return Ok(new { rule.Oid, message = "Kaydedildi" });
+        }
+
+        [HttpPost("open/{entityName}/{entityOid}")]
+        public async Task<IActionResult> OpenOrCreateFolder(
+            string entityName,
+            Guid entityOid,
+            [FromQuery] string ruleKey = "Default",
+            [FromServices] DocumentStorageService storageService = null,
+            CancellationToken ct = default)
+        {
+            var entityType = typeof(FolderEnabledAttribute).Assembly.GetTypes()
+                .FirstOrDefault(t => t.Name.Equals(entityName, StringComparison.OrdinalIgnoreCase)
+                                     && t.GetCustomAttribute<FolderEnabledAttribute>() != null);
+
+            if (entityType == null)
+                return NotFound($"'{entityName}' için klasör özelliği aktif değil.");
+
+            using var os = _objectSpaceFactory.CreateObjectSpace(entityType);
+            var entity = os.GetObjectByKey(entityType, entityOid);
+
+            if (entity == null)
+                return NotFound($"{entityName} kaydı bulunamadı.");
+
+            try
+            {
+                var folderId = await storageService.EnsurePathAsync(entity, ruleKey, ct);
+                var folderUrl = $"https://drive.google.com/drive/folders/{folderId}";
+                return Ok(new { folderId, folderUrl });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { code = "RULE_NOT_CONFIGURED", message = ex.Message });
+            }
         }
     }
 
