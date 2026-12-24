@@ -128,6 +128,29 @@ namespace FarosAPI.WebApi.Controllers
         }
 
 
+        [HttpGet("folders/{entityName}/{entityOid}")]
+        public async Task<IActionResult> GetOwnerSubFolders(
+    string entityName,
+    Guid entityOid,
+    [FromQuery] string ruleKey = "Default",
+    CancellationToken ct = default)
+        {
+            var entityType = typeof(FolderEnabledAttribute).Assembly.GetTypes()
+                .FirstOrDefault(t => t.Name.Equals(entityName, StringComparison.OrdinalIgnoreCase)
+                                     && t.GetCustomAttribute<FolderEnabledAttribute>() != null);
+
+            if (entityType == null)
+                return NotFound($"'{entityName}' için klasör özelliği aktif değil.");
+
+            using var os = _objectSpaceFactory.CreateObjectSpace(entityType);
+            var entity = os.GetObjectByKey(entityType, entityOid);
+            if (entity == null)
+                return NotFound($"{entityName} kaydı bulunamadı.");
+
+            var folders = await _uploadService.GetOwnerSubFoldersAsync(entity, ruleKey, ct);
+            return Ok(folders);
+        }
+
         [HttpPut("{oid}")]
         public IActionResult Update(Guid oid, [FromBody] UpdateDocumentRequest req)
         {

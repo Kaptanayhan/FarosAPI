@@ -159,6 +159,8 @@ namespace FarosAPI.WebApi.Services.Google
                     ct: ct);
             }
 
+
+
             // 4. DB kaydını güncelle
             doc.DriveFolderId = archiveFolder.Id;
             doc.IsArchived = true;
@@ -166,6 +168,32 @@ namespace FarosAPI.WebApi.Services.Google
             os.CommitChanges();
 
             return doc;
+        }
+        public async Task<List<object>> GetOwnerSubFoldersAsync(
+    object ownerEntity,
+    string ruleKey = "Default",
+    CancellationToken ct = default)
+        {
+            // 1. Owner ana klasörünü bul (EntityStorageFolder cache'li)
+            string ownerFolderId = await _storageService.EnsurePathAsync(ownerEntity, ruleKey, ct);
+
+            // 2. Drive'daki öğeleri al, sadece klasörleri ve "Archive" olmayanları filtrele
+            var items = await _driveService.GetFilesAsync(ownerFolderId, ct);
+
+            var folders = items
+                .Where(f => f.MimeType == "application/vnd.google-apps.folder"
+                            && !string.Equals(f.Name, "Archive", StringComparison.OrdinalIgnoreCase))
+                .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase)
+                .Select(f => (object)new
+                {
+                    id = f.Id,
+                    name = f.Name,
+                    path = f.Name,
+                    webViewLink = f.WebViewLink
+                })
+                .ToList();
+
+            return folders;
         }
         private static string SanitizeFileName(string input)
         {
