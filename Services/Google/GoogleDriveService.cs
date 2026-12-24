@@ -1027,6 +1027,41 @@ namespace FarosAPI.WebApi.Services.Google
             return MapDriveItem(req.ResponseBody, createdNew: true);
         }
 
+
+        // 11B. DOSYAYI BAŞKA KLASÖRE TAŞI (Archive vb. için)
+        public async Task MoveFileAsync(
+            string fileId,
+            string newParentFolderId,
+            CancellationToken ct = default)
+        {
+            EnsureInitialized();
+            if (string.IsNullOrWhiteSpace(fileId))
+                throw new ArgumentException("Dosya ID boş olamaz.", nameof(fileId));
+            if (string.IsNullOrWhiteSpace(newParentFolderId))
+                throw new ArgumentException("Hedef klasör ID boş olamaz.", nameof(newParentFolderId));
+
+            string cleanFileId = fileId.Trim();
+            string cleanNewParentId = newParentFolderId.Trim();
+
+            var getRequest = _service.Files.Get(cleanFileId);
+            getRequest.SupportsAllDrives = true;
+            getRequest.Fields = "parents";
+            var file = await getRequest.ExecuteAsync(ct);
+
+            var previousParents = file.Parents != null && file.Parents.Count > 0
+                ? string.Join(",", file.Parents)
+                : string.Empty;
+
+            var updateRequest = _service.Files.Update(new DriveFile(), cleanFileId);
+            updateRequest.SupportsAllDrives = true;
+            updateRequest.AddParents = cleanNewParentId;
+            if (!string.IsNullOrEmpty(previousParents))
+                updateRequest.RemoveParents = previousParents;
+            updateRequest.Fields = "id, parents";
+
+            await updateRequest.ExecuteAsync(ct);
+        }
+
         // 12. YETKİ VER / GÜNCELLE / SİL / LİSTELE / KONTROL ET
         public async Task<string> GrantAccessByIdAsync(
             string folderId, string userEmail, string role = "reader", CancellationToken ct = default)
@@ -1717,6 +1752,7 @@ namespace FarosAPI.WebApi.Services.Google
                 Folders = synced
             };
         }
+
 
         private static List<DrivePresetFolderDto> NormalizePresetFolders(List<DriveRootPresetItemRaw> rawItems)
         {

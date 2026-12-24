@@ -39,6 +39,7 @@ public class Startup {
         services.AddScoped<GoogleDriveService>();
         services.AddScoped<DocumentStorageService>();
         services.AddTransient<Common.Services.LookupPresetSyncService>();
+        services.AddScoped<DocumentUploadService>();
 
         services.AddXafWebApi(builder => {
             builder.AddXpoServices();
