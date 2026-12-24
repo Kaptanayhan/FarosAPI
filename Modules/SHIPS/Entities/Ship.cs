@@ -1,6 +1,7 @@
 ﻿using DevExpress.ClipboardSource.SpreadsheetML;
 using DevExpress.Persistent.Base;
 using DevExpress.Xpo;
+using FarosAPI.WebApi.BusinessObjects.Attributes;
 using FarosAPI.WebApi.Common.Attributes;
 using FarosAPI.WebApi.Common.Entities;
 using FarosAPI.WebApi.Modules.COMPANIES.Entities;
@@ -9,6 +10,7 @@ using System.Linq;
 namespace FarosAPI.WebApi.Modules.SHIPS.Entities;
 
 [DefaultClassOptions]
+[FolderEnabled("Gemi (Ship)")]
 [RefCodeConfig(
     DefaultPrefixTemplate = "VSL",
     DefaultSuffixTemplate = "",
@@ -25,6 +27,7 @@ public class Ship : CoreEntity
     private string _vesselName;
     [Size(150)]
     [Indexed]
+    [PathField("Gemi Adı")]
     public string VesselName
     {
         get => _vesselName;
@@ -34,6 +37,7 @@ public class Ship : CoreEntity
     private string _imoNumber;
     [Size(7)]
     [Indexed("GCRecord", Unique = true)]
+    [PathField("IMO Numarası")]
     public string ImoNumber
     {
         get => _imoNumber;

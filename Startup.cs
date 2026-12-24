@@ -37,6 +37,7 @@ public class Startup {
         services.AddScoped<IAuthenticationTokenProvider, JwtTokenProviderService>();
         services.AddScoped<IGoogleCredentialProvider, GoogleCredentialProvider>();
         services.AddScoped<GoogleDriveService>();
+        services.AddScoped<DocumentStorageService>();
         services.AddTransient<Common.Services.LookupPresetSyncService>();
 
         services.AddXafWebApi(builder => {
