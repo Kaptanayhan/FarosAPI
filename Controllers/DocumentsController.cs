@@ -73,6 +73,9 @@ namespace FarosAPI.WebApi.Controllers
                     ownerEntityName = doc.OwnerEntityName,
                     ownerOid = doc.OwnerOid,
                     documentType = doc.DocumentType,
+                    documentNumber = doc.DocumentNumber,
+                    issuingAuthority = doc.IssuingAuthority,
+                    description = doc.Description,
                     originalFileName = doc.OriginalFileName,
                     storedFileName = doc.StoredFileName,
                     driveFolderId = doc.DriveFolderId,
@@ -108,6 +111,9 @@ namespace FarosAPI.WebApi.Controllers
                 {
                     oid = d.Oid,
                     documentType = d.DocumentType,
+                    documentNumber = d.DocumentNumber,
+                    issuingAuthority = d.IssuingAuthority,
+                    description = d.Description,
                     originalFileName = d.OriginalFileName,
                     storedFileName = d.StoredFileName,
                     driveFolderId = d.DriveFolderId,
@@ -127,13 +133,12 @@ namespace FarosAPI.WebApi.Controllers
             return Ok(docs);
         }
 
-
         [HttpGet("folders/{entityName}/{entityOid}")]
         public async Task<IActionResult> GetOwnerSubFolders(
-    string entityName,
-    Guid entityOid,
-    [FromQuery] string ruleKey = "Default",
-    CancellationToken ct = default)
+            string entityName,
+            Guid entityOid,
+            [FromQuery] string ruleKey = "Default",
+            CancellationToken ct = default)
         {
             var entityType = typeof(FolderEnabledAttribute).Assembly.GetTypes()
                 .FirstOrDefault(t => t.Name.Equals(entityName, StringComparison.OrdinalIgnoreCase)
@@ -162,6 +167,15 @@ namespace FarosAPI.WebApi.Controllers
             if (!string.IsNullOrWhiteSpace(req.DocumentType))
                 doc.DocumentType = req.DocumentType.Trim();
 
+            if (req.DocumentNumber != null)
+                doc.DocumentNumber = req.DocumentNumber.Trim();
+
+            if (req.IssuingAuthority != null)
+                doc.IssuingAuthority = req.IssuingAuthority.Trim();
+
+            if (req.Description != null)
+                doc.Description = req.Description.Trim();
+
             if (!string.IsNullOrWhiteSpace(req.StoredFileName))
                 doc.StoredFileName = req.StoredFileName.Trim();
 
@@ -185,6 +199,9 @@ namespace FarosAPI.WebApi.Controllers
                 ownerEntityName = doc.OwnerEntityName,
                 ownerOid = doc.OwnerOid,
                 documentType = doc.DocumentType,
+                documentNumber = doc.DocumentNumber,
+                issuingAuthority = doc.IssuingAuthority,
+                description = doc.Description,
                 originalFileName = doc.OriginalFileName,
                 storedFileName = doc.StoredFileName,
                 driveFolderId = doc.DriveFolderId,
@@ -208,8 +225,6 @@ namespace FarosAPI.WebApi.Controllers
             if (doc == null)
                 return NotFound(new { message = "Doküman bulunamadı." });
 
-            // Gerçek OCR sağlayıcısı (Google Vision / Azure / Gemini Vision) bağlandığında
-            // bu noktada DriveFileId üzerinden dosya okunup OcrRawJson doldurulacak.
             doc.OcrStatus = "Pending";
             os.CommitChanges();
 
@@ -287,6 +302,9 @@ namespace FarosAPI.WebApi.Controllers
     public class UpdateDocumentRequest
     {
         public string DocumentType { get; set; }
+        public string DocumentNumber { get; set; }
+        public string IssuingAuthority { get; set; }
+        public string Description { get; set; }
         public string StoredFileName { get; set; }
         public DateTime? IssueDate { get; set; }
         public DateTime? ExpiryDate { get; set; }
