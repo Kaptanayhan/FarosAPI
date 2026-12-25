@@ -48,6 +48,10 @@
     <Folder Include="Modules\COMPANIES\Engines\" />
     <Folder Include="Modules\COMPANIES\Controllers\" />
     <Folder Include="Modules\COMPANIES\Services\" />
+    <Folder Include="Modules\CREW\Controllers\" />
+    <Folder Include="Modules\CREW\Dtos\" />
+    <Folder Include="Modules\CREW\Engines\" />
+    <Folder Include="Modules\CREW\Services\" />
     <Folder Include="Modules\DRAFTMODULE\Controllers\" />
     <Folder Include="Modules\DRAFTMODULE\Dtos\" />
     <Folder Include="Modules\DRAFTMODULE\Engines\" />

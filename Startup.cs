@@ -13,16 +13,22 @@ using FarosAPI.WebApi.HostAdmin.Services;
 using FarosAPI.WebApi.HostAdmin.Shared;
 using FarosAPI.WebApi.JWT;
 using FarosAPI.WebApi.Modules.COMPANIES;
+using FarosAPI.WebApi.Modules.CREW;
 using FarosAPI.WebApi.Modules.SHIPS;
+using FarosAPI.WebApi.Services;
 using FarosAPI.WebApi.Services.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.OData;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection; // en üstte yoksa ekle
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Net;
 using System.Text;
+
 namespace FarosAPI.WebApi;
+
 
 public class Startup {
     public Startup(IConfiguration configuration) {
@@ -40,6 +46,13 @@ public class Startup {
         services.AddScoped<DocumentStorageService>();
         services.AddTransient<Common.Services.LookupPresetSyncService>();
         services.AddScoped<DocumentUploadService>();
+        services.AddHttpClient<UabVerificationService>()
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+    {
+        CookieContainer = new CookieContainer(),
+        UseCookies = true,
+        AllowAutoRedirect = false
+    });
 
         services.AddXafWebApi(builder => {
             builder.AddXpoServices();
@@ -50,6 +63,7 @@ public class Startup {
                 options.AddCommonModule();
                 options.AddShipsModule();
                 options.AddCompaniesModule();
+                options.AddCrewModule();
             });
 
             builder.Modules
