@@ -53,6 +53,31 @@ namespace FarosAPI.WebApi.BusinessObjects
             set => SetPropertyValue(nameof(StoredFileName), ref _storedFileName, value);
         }
 
+        private string _documentNumber;
+        [Size(100)]
+        [Indexed]
+        public string DocumentNumber
+        {
+            get => _documentNumber;
+            set => SetPropertyValue(nameof(DocumentNumber), ref _documentNumber, value);
+        }
+
+        private string _issuingAuthority;
+        [Size(200)]
+        public string IssuingAuthority
+        {
+            get => _issuingAuthority;
+            set => SetPropertyValue(nameof(IssuingAuthority), ref _issuingAuthority, value);
+        }
+
+        private string _description;
+        [Size(500)]
+        public string Description
+        {
+            get => _description;
+            set => SetPropertyValue(nameof(Description), ref _description, value);
+        }
+
         // Google Drive bilgileri
         private string _driveFolderId;
         [Size(150)]

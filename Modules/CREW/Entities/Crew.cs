@@ -23,6 +23,10 @@ public class Crew : CoreEntity
     // RefCode otomatik üretilsin (DocumentSequence -> CRW-00001...)
     protected override bool ShouldUseDynamicSequence() => true;
 
+    [NonPersistent]
+    [PathField("Identity No")]
+    public string CrewRefCode => RefCode;
+
     // --- 1. Kimlik Bilgileri (UAB ile eşleşen alanlar) ---
 
     private string _identityNumber;

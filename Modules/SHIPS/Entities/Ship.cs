@@ -24,10 +24,6 @@ public class Ship : CoreEntity
 
     protected override bool ShouldUseDynamicSequence() => true;
 
-    [NonPersistent]
-    [PathField("Identity No")]
-    public string CrewRefCode => RefCode;
-
     private string _vesselName;
     [Size(150)]
     [Indexed]

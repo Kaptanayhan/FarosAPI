@@ -7,6 +7,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text.Json;
 #nullable enable
+
 namespace FarosAPI.WebApi.Services
 {
     public class UabSyncResult
@@ -30,6 +31,7 @@ namespace FarosAPI.WebApi.Services
                 throw new InvalidOperationException("UAB yanıtında 'value' nesnesi bulunamadı.");
 
             var identityNumber = GetString(value, "identityNumber") ?? identityNumberInput?.Trim() ?? string.Empty;
+            var harborName = GetString(value, "harborName");
             var walletEl = value.TryGetProperty("wallet", out var w) && w.ValueKind == JsonValueKind.Object
                 ? w
                 : default;
@@ -38,26 +40,20 @@ namespace FarosAPI.WebApi.Services
                                ?? string.Empty;
 
             // 1. Önce Crew'i bul veya oluştur
-            var crew = FindCrew(os, identityNumber, walletNumber);
-            if (crew == null)
-            {
-                crew = os.CreateObject<Crew>();
-            }
+            var crew = FindCrew(os, identityNumber, walletNumber) ?? os.CreateObject<Crew>();
 
-            // Mevcut Crew alanlarınla birebir eşleşen property'leri doldur (isim farklıysa uyarla)
             TrySetProperty(crew, "IdentityNumber", identityNumber);
             TrySetProperty(crew, "WalletNumber", walletNumber);
             TrySetProperty(crew, "SeamanBookNo", walletNumber);
             TrySetProperty(crew, "FirstName", GetString(value, "name"));
             TrySetProperty(crew, "LastName", GetString(value, "surname"));
             TrySetProperty(crew, "Nationality", GetString(value, "nationality"));
-            TrySetProperty(crew, "HarborName", GetString(value, "harborName"));
+            TrySetProperty(crew, "HarborName", harborName);
             TrySetProperty(crew, "UabLastSyncedAtUtc", DateTime.UtcNow);
 
-            // Önemli: Oid'in DB'de kesinleşmesi için önce Crew'i kaydet
             os.CommitChanges();
 
-            // 2. Mükerrer kaydı önlemek için bu Crew'e ait mevcut dokümanları çek
+            // 2. Mevcut dokümanları çek
             var existingDocs = os.GetObjectsQuery<ManagedDocument>()
                 .Where(d => d.OwnerEntityName == "Crew" && d.OwnerOid == crew.Oid)
                 .ToList();
@@ -71,12 +67,14 @@ namespace FarosAPI.WebApi.Services
                 DateTime? issueDate,
                 DateTime? expiryDate,
                 string rawItemJson,
-                string? storedKey = null)
+                string storedKey,
+                string? documentNumber = null,
+                string? issuingAuthority = null,
+                string? description = null)
             {
-                var key = storedKey ?? fileName;
                 var existing = existingDocs.FirstOrDefault(d =>
                     string.Equals(d.DocumentType, docType, StringComparison.OrdinalIgnoreCase) &&
-                    string.Equals(d.StoredFileName, key, StringComparison.OrdinalIgnoreCase));
+                    string.Equals(d.StoredFileName, storedKey, StringComparison.OrdinalIgnoreCase));
 
                 bool isNew = existing == null;
                 var target = existing ?? os.CreateObject<ManagedDocument>();
@@ -84,8 +82,11 @@ namespace FarosAPI.WebApi.Services
                 target.OwnerEntityName = "Crew";
                 target.OwnerOid = crew.Oid;
                 target.DocumentType = docType;
-                target.OriginalFileName = fileName;
-                target.StoredFileName = key;
+                target.OriginalFileName = Truncate(fileName, 255);
+                target.StoredFileName = Truncate(storedKey, 255);
+                target.DocumentNumber = Truncate(documentNumber, 100);
+                target.IssuingAuthority = Truncate(issuingAuthority, 200);
+                target.Description = Truncate(description, 500);
                 target.MimeType = "application/json";
                 target.IssueDate = issueDate;
                 target.ExpiryDate = expiryDate;
@@ -104,84 +105,114 @@ namespace FarosAPI.WebApi.Services
                 }
             }
 
-            // A) Cüzdan (Wallet)
-            if (walletEl.ValueKind == JsonValueKind.Object)
-            {
-                var wNo = GetString(walletEl, "number") ?? walletNumber;
-                UpsertDoc(
-                    docType: "SEAMAN_BOOK",
-                    fileName: $"Wallet - {wNo}",
-                    issueDate: ParseTrDate(GetString(walletEl, "dateOfIssue")),
-                    expiryDate: ParseTrDate(GetString(walletEl, "dateOfExpiry")),
-                    rawItemJson: walletEl.GetRawText(),
-                    storedKey: $"UAB_WALLET_{wNo}");
-            }
-
-            // B) Sertifikalar (Certificates)
+            // 1. ÖNCELİK: STCW Sertifikaları (Certificates)
             if (walletEl.ValueKind == JsonValueKind.Object &&
                 walletEl.TryGetProperty("certificates", out var certs) &&
                 certs.ValueKind == JsonValueKind.Array)
             {
                 foreach (var cert in certs.EnumerateArray())
                 {
-                    var number = GetString(cert, "number") ?? Guid.NewGuid().ToString("N");
-                    var name = GetString(cert, "name") ?? "Certificate";
-                    var stcw = GetString(cert, "stcwRule") ?? string.Empty;
                     var issue = ParseTrDate(GetString(cert, "dateOfIssue"));
+                    if (issue == null) continue;
+
+                    var number = GetString(cert, "number") ?? Guid.NewGuid().ToString("N");
+                    var trName = GetString(cert, "name") ?? "Certificate";
+                    var enName = GetString(cert, "internationalName");
+                    var displayName = !string.IsNullOrWhiteSpace(enName) ? enName : trName;
+                    var stcw = GetString(cert, "stcwRule");
                     var expiry = ParseTrDate(GetString(cert, "dateOfExpiry"));
 
                     UpsertDoc(
-                        docType: MapStcwToDocType(stcw, name),
-                        fileName: $"{name} ({number})",
+                        docType: "STCW",
+                        fileName: displayName,
                         issueDate: issue,
                         expiryDate: expiry,
                         rawItemJson: cert.GetRawText(),
-                        storedKey: $"UAB_CERT_{number}");
+                        storedKey: $"UAB_CERT_{number}",
+                        documentNumber: number,
+                        issuingAuthority: harborName,
+                        description: stcw);
                 }
             }
 
-            // C) Yeterlikler (Competences)
+            // 2. ÖNCELİK: Yeterlikler (Competences - COC / GMDSS)
             if (walletEl.ValueKind == JsonValueKind.Object &&
                 walletEl.TryGetProperty("competences", out var comps) &&
                 comps.ValueKind == JsonValueKind.Array)
             {
                 foreach (var comp in comps.EnumerateArray())
                 {
+                    var issue = ParseTrDate(GetString(comp, "dateOfCompetency"));
+                    if (issue == null) continue;
+
                     var accessNo = GetString(comp, "accessNo") ?? Guid.NewGuid().ToString("N");
                     var level = GetString(comp, "level") ?? "Competence";
-                    var issue = ParseTrDate(GetString(comp, "dateOfCompetency"));
+                    var stcw = GetString(comp, "stcwRule");
+                    var approvedBy = GetString(comp, "approvedBy");
                     var expiry = ParseTrDate(GetString(comp, "validity"));
 
+                    var isGmdss = level.Contains("GMDSS", StringComparison.OrdinalIgnoreCase)
+                                  || (stcw?.Contains("IV/2", StringComparison.OrdinalIgnoreCase) ?? false);
+
+                    var desc = BuildCompetenceDescription(comp, stcw);
+
                     UpsertDoc(
-                        docType: "COC",
-                        fileName: $"{level} ({accessNo})",
+                        docType: isGmdss ? "GMDSS" : "COC",
+                        fileName: ExtractEnglishCapacity(comp, level),
                         issueDate: issue,
                         expiryDate: expiry,
                         rawItemJson: comp.GetRawText(),
-                        storedKey: $"UAB_COMP_{accessNo}");
+                        storedKey: $"UAB_COMP_{accessNo}",
+                        documentNumber: accessNo,
+                        issuingAuthority: approvedBy ?? harborName,
+                        description: desc);
                 }
             }
 
-            // D) Eğitimler (Educations)
+            // 3. ÖNCELİK: Cüzdan (Seaman's Book)
+            if (walletEl.ValueKind == JsonValueKind.Object)
+            {
+                var wNo = GetString(walletEl, "number") ?? walletNumber;
+                var status = GetString(walletEl, "statusId");
+
+                UpsertDoc(
+                    docType: "SEAMAN_BOOK",
+                    fileName: "Seaman's Book",
+                    issueDate: ParseTrDate(GetString(walletEl, "dateOfIssue")),
+                    expiryDate: ParseTrDate(GetString(walletEl, "dateOfExpiry")),
+                    rawItemJson: walletEl.GetRawText(),
+                    storedKey: $"UAB_WALLET_{wNo}",
+                    documentNumber: wNo,
+                    issuingAuthority: harborName,
+                    description: status);
+            }
+
+            // 4. ÖNCELİK: Eğitimler (Educations / Courses) — completionDate boşsa atla
             if (walletEl.ValueKind == JsonValueKind.Object &&
                 walletEl.TryGetProperty("educations", out var edus) &&
                 edus.ValueKind == JsonValueKind.Array)
             {
                 foreach (var edu in edus.EnumerateArray())
                 {
-                    var name = GetString(edu, "name") ?? "Education";
-                    var corp = GetString(edu, "authorizedCorporationCode") ?? "UAB";
                     var completion = ParseTrDate(GetString(edu, "completionDate"));
-                    var key = $"UAB_EDU_{corp}_{name}";
-                    if (key.Length > 250) key = key[..250];
+                    if (completion == null) continue;
+
+                    var trName = GetString(edu, "name") ?? "Education";
+                    var enName = GetString(edu, "internationalName");
+                    var displayName = !string.IsNullOrWhiteSpace(enName) ? enName : trName;
+                    var corp = GetString(edu, "authorizedCorporationCode") ?? "UAB";
+                    var key = Truncate($"UAB_EDU_{corp}_{displayName}", 250)!;
 
                     UpsertDoc(
-                        docType: "EDUCATION",
-                        fileName: name,
+                        docType: "Certificates",
+                        fileName: displayName,
                         issueDate: completion,
                         expiryDate: null,
                         rawItemJson: edu.GetRawText(),
-                        storedKey: key);
+                        storedKey: key,
+                        documentNumber: null,
+                        issuingAuthority: corp,
+                        description: trName);
                 }
             }
 
@@ -196,6 +227,69 @@ namespace FarosAPI.WebApi.Services
             };
         }
 
+        private static string ExtractEnglishCapacity(JsonElement comp, string fallbackLevel)
+        {
+            if (comp.TryGetProperty("definitions", out var defs) && defs.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var d in defs.EnumerateArray())
+                {
+                    var cap = GetString(d, "capacity");
+                    if (!string.IsNullOrWhiteSpace(cap))
+                    {
+                        var parts = cap.Split('/');
+                        return parts.Length > 1 ? parts[^1].Trim() : cap.Trim();
+                    }
+                }
+            }
+            return fallbackLevel;
+        }
+
+        private static string? BuildCompetenceDescription(JsonElement comp, string? stcwRule)
+        {
+            var lines = new List<string>();
+            if (!string.IsNullOrWhiteSpace(stcwRule))
+                lines.Add($"STCW: {stcwRule}");
+
+            if (comp.TryGetProperty("definitions", out var defs) && defs.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var d in defs.EnumerateArray())
+                {
+                    var lim = CleanPunctuation(GetString(d, "limitationsApplying"));
+                    if (!string.IsNullOrWhiteSpace(lim))
+                        lines.Add($"Limit: {lim}");
+                }
+            }
+
+            if (comp.TryGetProperty("operations", out var ops) && ops.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var op in ops.EnumerateArray())
+                {
+                    var fn = CleanPunctuation(GetString(op, "function"));
+                    var lvl = CleanPunctuation(GetString(op, "level"));
+                    var lim = CleanPunctuation(GetString(op, "limitations"));
+                    var parts = new[] { fn, lvl, lim }.Where(p => !string.IsNullOrWhiteSpace(p));
+                    var joined = string.Join(" | ", parts);
+                    if (!string.IsNullOrWhiteSpace(joined))
+                        lines.Add(joined);
+                }
+            }
+
+            return lines.Count > 0 ? string.Join(" ; ", lines) : null;
+        }
+
+        private static string? CleanPunctuation(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            var cleaned = value.Trim(' ', ',', ';', '/');
+            return string.IsNullOrWhiteSpace(cleaned) ? null : cleaned;
+        }
+
+        private static string? Truncate(string? value, int maxLen)
+        {
+            if (string.IsNullOrEmpty(value)) return value;
+            return value.Length <= maxLen ? value : value[..maxLen];
+        }
+
         private static Crew? FindCrew(IObjectSpace os, string identityNumber, string walletNumber)
         {
             var all = os.GetObjectsQuery<Crew>().ToList();
@@ -205,20 +299,6 @@ namespace FarosAPI.WebApi.Services
                 (!string.IsNullOrEmpty(walletNumber) &&
                  (string.Equals(GetPropString(c, "WalletNumber"), walletNumber, StringComparison.OrdinalIgnoreCase) ||
                   string.Equals(GetPropString(c, "SeamanBookNo"), walletNumber, StringComparison.OrdinalIgnoreCase))));
-        }
-
-        private static string MapStcwToDocType(string stcwRule, string name)
-        {
-            var r = (stcwRule ?? string.Empty).ToUpperInvariant();
-            if (r.Contains("VI/1")) return "STCW_BASIC";
-            if (r.Contains("VI/2")) return "PSCRB_FRB";
-            if (r.Contains("VI/3")) return "AFF";
-            if (r.Contains("VI/4")) return "MEDICAL_TRAINING";
-            if (r.Contains("VI/5")) return "SSO";
-            if (r.Contains("VI/6")) return "SECURITY";
-            if (r.Contains("V/1-1")) return "TANKER";
-            if (r.Contains("II/4")) return "WATCHKEEPING";
-            return "STCW_CERT";
         }
 
         private static DateTime? ParseTrDate(string? value)
