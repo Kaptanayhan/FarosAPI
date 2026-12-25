@@ -49,6 +49,15 @@ namespace FarosAPI.WebApi.Services
             TrySetProperty(crew, "LastName", GetString(value, "surname"));
             TrySetProperty(crew, "Nationality", GetString(value, "nationality"));
             TrySetProperty(crew, "HarborName", harborName);
+            var photoFile = GetString(value, "photo");
+            if (!string.IsNullOrWhiteSpace(photoFile))
+            {
+                var photoUrl = photoFile.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                    ? photoFile
+                    : $"https://gemiadami.uab.gov.tr/api/files/{photoFile}";
+
+                TrySetProperty(crew, "PhotoUrl", photoUrl);
+            }
             TrySetProperty(crew, "UabLastSyncedAtUtc", DateTime.UtcNow);
 
             os.CommitChanges();
