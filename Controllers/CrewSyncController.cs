@@ -1,14 +1,20 @@
 ﻿using System;
+using System.IO;
+using System.Linq;
+using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.Core;
+using FarosAPI.WebApi.BusinessObjects;
 using FarosAPI.WebApi.Modules.CREW.Entities;
 using FarosAPI.WebApi.Services;
+using FarosAPI.WebApi.Services.Google;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-
+#nullable enable
 namespace FarosAPI.WebApi.Controllers;
 
 [ApiController]
@@ -18,13 +24,16 @@ public class CrewSyncController : ControllerBase
 {
     private readonly IObjectSpaceFactory _objectSpaceFactory;
     private readonly UabVerificationService _uabService;
+    private readonly DocumentUploadService _uploadService;
 
     public CrewSyncController(
         IObjectSpaceFactory objectSpaceFactory,
-        UabVerificationService uabService)
+        UabVerificationService uabService,
+        DocumentUploadService uploadService)
     {
         _objectSpaceFactory = objectSpaceFactory;
         _uabService = uabService;
+        _uploadService = uploadService;
     }
 
     // 1. Sadece sorgulayıp ham JSON önizleme dönmek için (Yeni Crew oluştururken React'te doldurmak için)
@@ -40,7 +49,7 @@ public class CrewSyncController : ControllerBase
         return Content(json, "application/json");
     }
 
-    // 2. Kayıtlı Crew için UAB'den çek + Crew güncelle + tüm STCW sertifikalarını ManagedDocument'a kaydet
+    // 2. Kayıtlı Crew için UAB'den çek + Crew güncelle + tüm STCW sertifikalarını ve fotoğrafı kaydet
     [HttpPost("{crewOid:guid}/sync-uab")]
     public async Task<IActionResult> SyncUabDocuments(
         Guid crewOid,
@@ -71,6 +80,83 @@ public class CrewSyncController : ControllerBase
             identityNo,
             walletNo);
 
+        // Fotoğrafı UAB'den indirip Crew'in Google Drive klasörüne kaydet (mükerrer yüklemeyi önle)
+        bool photoUploaded = false;
+        string? photoUrl = null;
+        string? photoError = null;
+
+        var photoFile = ExtractPhotoFileName(rawJson);
+        if (!string.IsNullOrWhiteSpace(photoFile))
+        {
+            var sourceUrl = photoFile.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                ? photoFile
+                : $"https://gemiadami.uab.gov.tr/api/files/{photoFile}";
+
+            photoUrl = sourceUrl;
+
+            try
+            {
+                using var docOs = _objectSpaceFactory.CreateObjectSpace(typeof(ManagedDocument));
+                var existingPhoto = docOs.GetObjectsQuery<ManagedDocument>()
+                    .FirstOrDefault(d =>
+                        d.OwnerEntityName == "Crew" &&
+                        d.OwnerOid == crew.Oid &&
+                        d.DocumentType == "CREW_PHOTO" &&
+                        !d.IsArchived &&
+                        d.OriginalFileName == photoFile);
+
+                if (existingPhoto != null)
+                {
+                    if (!string.IsNullOrWhiteSpace(existingPhoto.DriveFileUrl))
+                        photoUrl = existingPhoto.DriveFileUrl;
+                }
+                else
+                {
+                    using var httpClient = new HttpClient();
+                    var photoBytes = await httpClient.GetByteArrayAsync(sourceUrl, ct);
+
+                    if (photoBytes.Length > 0)
+                    {
+                        var ext = Path.GetExtension(photoFile);
+                        if (string.IsNullOrWhiteSpace(ext)) ext = ".png";
+
+                        using var ms = new MemoryStream(photoBytes);
+                        var formFile = new FormFile(ms, 0, photoBytes.Length, "file", photoFile)
+                        {
+                            Headers = new HeaderDictionary(),
+                            ContentType = ext.Equals(".jpg", StringComparison.OrdinalIgnoreCase) ||
+                                          ext.Equals(".jpeg", StringComparison.OrdinalIgnoreCase)
+                                ? "image/jpeg"
+                                : "image/png"
+                        };
+
+                        var photoDoc = await _uploadService.UploadForOwnerAsync(
+                            ownerEntity: crew,
+                            file: formFile,
+                            documentType: "CREW_PHOTO",
+                            ruleKey: "Default",
+                            subFolderPath: null,
+                            customFileName: $"{crew.Oid}_photo{ext}",
+                            issueDate: DateTime.UtcNow,
+                            expiryDate: null,
+                            ct: ct);
+
+                        photoUploaded = true;
+                        if (!string.IsNullOrWhiteSpace(photoDoc.DriveFileUrl))
+                            photoUrl = photoDoc.DriveFileUrl;
+                    }
+                }
+
+                // Crew üzerinde PhotoUrl property'si varsa güncelle
+                TrySetProperty(crew, "PhotoUrl", photoUrl);
+                os.CommitChanges();
+            }
+            catch (Exception ex)
+            {
+                photoError = ex.Message;
+            }
+        }
+
         return Ok(new
         {
             success = true,
@@ -79,8 +165,33 @@ public class CrewSyncController : ControllerBase
             walletStatus = crew.WalletStatus,
             addedDocumentsCount = result.AddedCount,
             updatedDocumentsCount = result.UpdatedCount,
-            totalDocuments = result.TotalDocuments
+            totalDocuments = result.TotalDocuments,
+            photoUploaded,
+            photoUrl,
+            photoError
         });
+    }
+
+    private static string? ExtractPhotoFileName(string rawJson)
+    {
+        using var doc = JsonDocument.Parse(rawJson);
+        if (doc.RootElement.TryGetProperty("value", out var value) &&
+            value.TryGetProperty("photo", out var photo) &&
+            photo.ValueKind == JsonValueKind.String)
+        {
+            return photo.GetString()?.Trim();
+        }
+        return null;
+    }
+
+    private static void TrySetProperty(object target, string propName, object? val)
+    {
+        if (val == null) return;
+        var pi = target.GetType().GetProperty(propName);
+        if (pi != null && pi.CanWrite && pi.PropertyType.IsAssignableFrom(val.GetType()))
+        {
+            pi.SetValue(target, val);
+        }
     }
 
     public record UabVerifyRequest(string IdentityNumber, string WalletNumber);
