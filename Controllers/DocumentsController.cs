@@ -56,11 +56,32 @@ namespace FarosAPI.WebApi.Controllers
 
             try
             {
+                var docType = string.IsNullOrWhiteSpace(req.DocumentType) ? "General" : req.DocumentType.Trim();
+                var ruleKey = string.IsNullOrWhiteSpace(req.RuleKey) ? "Default" : req.RuleKey;
+
+                // Dinamik: archivePrevious=true gönderilirse aynı sahip + aynı documentType'taki aktif kayıtları arşive taşı
+                if (req.ArchivePrevious)
+                {
+                    using var docOs = _objectSpaceFactory.CreateObjectSpace(typeof(ManagedDocument));
+                    var oldDocs = docOs.GetObjectsQuery<ManagedDocument>()
+                        .Where(d => d.OwnerEntityName == entityName
+                                    && d.OwnerOid == entityOid
+                                    && d.DocumentType == docType
+                                    && !d.IsArchived)
+                        .Select(d => d.Oid)
+                        .ToList();
+
+                    foreach (var oldOid in oldDocs)
+                    {
+                        await _uploadService.ArchiveAsync(oldOid, entity, ruleKey, ct);
+                    }
+                }
+
                 var doc = await _uploadService.UploadForOwnerAsync(
                     ownerEntity: entity,
                     file: req.File,
-                    documentType: req.DocumentType ?? "General",
-                    ruleKey: string.IsNullOrWhiteSpace(req.RuleKey) ? "Default" : req.RuleKey,
+                    documentType: docType,
+                    ruleKey: ruleKey,
                     subFolderPath: req.SubFolderPath,
                     customFileName: req.CustomFileName,
                     issueDate: req.IssueDate,
@@ -297,6 +318,7 @@ namespace FarosAPI.WebApi.Controllers
         public string CustomFileName { get; set; }
         public DateTime? IssueDate { get; set; }
         public DateTime? ExpiryDate { get; set; }
+        public bool ArchivePrevious { get; set; } = false;
     }
 
     public class UpdateDocumentRequest
