@@ -5,6 +5,7 @@ using FarosAPI.WebApi.BusinessObjects;
 using FarosAPI.WebApi.BusinessObjects.Attributes;
 using FarosAPI.WebApi.Common.Attributes;
 using FarosAPI.WebApi.Common.Entities;
+using FarosAPI.WebApi.Modules.VENDORS.Entities;
 using System;
 
 namespace FarosAPI.WebApi.Modules.VENDOR.Entities
@@ -53,7 +54,6 @@ namespace FarosAPI.WebApi.Modules.VENDOR.Entities
         private string _categoryCode;
         [Size(50)]
         [Indexed]
-        [PathField("Ana Kategori")]
         public string CategoryCode
         {
             get => _categoryCode;
@@ -63,7 +63,6 @@ namespace FarosAPI.WebApi.Modules.VENDOR.Entities
         private string _subCategoryCode;
         [Size(50)]
         [Indexed]
-        [PathField("Alt Kategori")]
         public string SubCategoryCode
         {
             get => _subCategoryCode;
@@ -72,7 +71,7 @@ namespace FarosAPI.WebApi.Modules.VENDOR.Entities
 
         private string _country;
         [Size(100)]
-        [PathField("Ülke")]
+
         public string Country
         {
             get => _country;
@@ -176,5 +175,11 @@ namespace FarosAPI.WebApi.Modules.VENDOR.Entities
             get => _notes;
             set => SetPropertyValue(nameof(Notes), ref _notes, value);
         }
+
+        [Association("Vendor-RateCards"), DevExpress.Xpo.Aggregated]
+        public XPCollection<VendorRateCard> RateCards => GetCollection<VendorRateCard>(nameof(RateCards));
+
+        [Association("Vendor-Contacts"), DevExpress.Xpo.Aggregated]
+        public XPCollection<VendorContact> Contacts => GetCollection<VendorContact>(nameof(Contacts));
     }
 }
