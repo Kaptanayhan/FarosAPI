@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -35,6 +36,7 @@ namespace FarosAPI.WebApi.Services.Google
             string customFileName = null,
             DateTime? issueDate = null,
             DateTime? expiryDate = null,
+            bool makePublicThumbnail = false,
             CancellationToken ct = default)
         {
             if (file == null || file.Length == 0)
@@ -70,7 +72,7 @@ namespace FarosAPI.WebApi.Services.Google
 
             string storedFileName = SanitizeFileName(baseName) + ext;
 
-            // 4. Google Drive'a yükle (GoogleDriveService içindeki mevcut upload metodunla eşleştir)
+            // 4. Google Drive'a yükle
             using var stream = file.OpenReadStream();
             var uploaded = await _driveService.UploadFileAsync(
                 targetFolderId,    // 1. parentFolderId
@@ -79,6 +81,13 @@ namespace FarosAPI.WebApi.Services.Google
                 file.ContentType,  // 4. contentType
                 null,              // 5. appProperties
                 ct);               // 6. ct
+
+            // 4B. İstenirse (avatar / imza vb.) anyone/reader izni verip thumbnail URL al
+            string driveFileUrl = $"https://drive.google.com/file/d/{uploaded.Id}/view";
+            if (makePublicThumbnail)
+            {
+                driveFileUrl = await _driveService.MakeFilePublicAndGetThumbnailUrlAsync(uploaded.Id, 400, ct);
+            }
 
             // 5. DB'ye ManagedDocument olarak kaydet
             using var os = _objectSpaceFactory.CreateObjectSpace(typeof(ManagedDocument));
@@ -90,7 +99,7 @@ namespace FarosAPI.WebApi.Services.Google
             doc.StoredFileName = storedFileName;
             doc.DriveFolderId = targetFolderId;
             doc.DriveFileId = uploaded.Id;
-            doc.DriveFileUrl = $"https://drive.google.com/file/d/{uploaded.Id}/view";
+            doc.DriveFileUrl = driveFileUrl;
             doc.MimeType = file.ContentType;
             doc.FileSizeBytes = file.Length;
             doc.IssueDate = issueDate;
@@ -101,6 +110,7 @@ namespace FarosAPI.WebApi.Services.Google
             os.CommitChanges();
             return doc;
         }
+
         public async Task DeleteAsync(Guid documentOid, CancellationToken ct = default)
         {
             using var os = _objectSpaceFactory.CreateObjectSpace(typeof(ManagedDocument));
@@ -159,8 +169,6 @@ namespace FarosAPI.WebApi.Services.Google
                     ct: ct);
             }
 
-
-
             // 4. DB kaydını güncelle
             doc.DriveFolderId = archiveFolder.Id;
             doc.IsArchived = true;
@@ -169,10 +177,11 @@ namespace FarosAPI.WebApi.Services.Google
 
             return doc;
         }
+
         public async Task<List<object>> GetOwnerSubFoldersAsync(
-    object ownerEntity,
-    string ruleKey = "Default",
-    CancellationToken ct = default)
+            object ownerEntity,
+            string ruleKey = "Default",
+            CancellationToken ct = default)
         {
             // 1. Owner ana klasörünü bul (EntityStorageFolder cache'li)
             string ownerFolderId = await _storageService.EnsurePathAsync(ownerEntity, ruleKey, ct);
@@ -195,6 +204,7 @@ namespace FarosAPI.WebApi.Services.Google
 
             return folders;
         }
+
         private static string SanitizeFileName(string input)
         {
             if (string.IsNullOrWhiteSpace(input)) return "Document";

@@ -1062,6 +1062,41 @@ namespace FarosAPI.WebApi.Services.Google
             await updateRequest.ExecuteAsync(ct);
         }
 
+
+        // 11C. DOSYAYI BAĞLANTIYLA GÖRÜNTÜLENEBİLİR YAP (anyone/reader) VE THUMBNAIL URL DÖNDÜR
+        public async Task<string> MakeFilePublicAndGetThumbnailUrlAsync(
+            string fileId,
+            int size = 400,
+            CancellationToken ct = default)
+        {
+            EnsureInitialized();
+            if (string.IsNullOrWhiteSpace(fileId))
+                throw new ArgumentException("Dosya ID boş olamaz.", nameof(fileId));
+
+            string cleanFileId = fileId.Trim();
+
+            try
+            {
+                var permission = new DrivePermission
+                {
+                    Type = "anyone",
+                    Role = "reader"
+                };
+
+                var permReq = _service.Permissions.Create(permission, cleanFileId);
+                permReq.SupportsAllDrives = true;
+                permReq.Fields = "id";
+                await permReq.ExecuteAsync(ct);
+
+                return $"https://drive.google.com/thumbnail?id={cleanFileId}&sz=w{size}";
+            }
+            catch (GoogleApiException ex)
+            {
+                _logger.LogError(ex, "Drive herkese açık okuma izni verme API hatası ({Status}). FileId: {FileId}",
+                    ex.HttpStatusCode, cleanFileId);
+                throw;
+            }
+        }
         // 12. YETKİ VER / GÜNCELLE / SİL / LİSTELE / KONTROL ET
         public async Task<string> GrantAccessByIdAsync(
             string folderId, string userEmail, string role = "reader", CancellationToken ct = default)

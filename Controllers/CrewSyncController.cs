@@ -139,6 +139,7 @@ public class CrewSyncController : ControllerBase
                             customFileName: $"{crew.Oid}_photo{ext}",
                             issueDate: DateTime.UtcNow,
                             expiryDate: null,
+                            makePublicThumbnail: true,
                             ct: ct);
 
                         photoUploaded = true;
