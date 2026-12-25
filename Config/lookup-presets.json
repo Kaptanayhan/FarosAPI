@@ -1,5 +1,5 @@
 ﻿{
-  "version": 2,
+  "version": 3,
   "commonCategories": {
     "ENTITY_KIND": [
       {
@@ -181,6 +181,116 @@
         "labelEn": "Low Budget",
         "color": "slate",
         "sortOrder": 30
+      }
+    ],
+    "VENDOR_CATEGORY": [
+      {
+        "code": "FLAG_ADMIN",
+        "labelTr": "Bayrak İdareleri",
+        "labelEn": "Flag Administrations",
+        "sortOrder": 1
+      },
+      {
+        "code": "CLASS_SOCIETY",
+        "labelTr": "Klas İdareleri / Kuruluşları",
+        "labelEn": "Class Societies",
+        "sortOrder": 2
+      },
+      {
+        "code": "STCW_SERVICE",
+        "labelTr": "STCW Servis / Eğitim Merkezleri",
+        "labelEn": "STCW Service / Training Centers",
+        "sortOrder": 3
+      },
+      {
+        "code": "MEDICAL_CENTER",
+        "labelTr": "Sağlık & Muayene Merkezleri",
+        "labelEn": "Medical & Health Centers",
+        "sortOrder": 4
+      },
+      {
+        "code": "SINGLE_DOC_SERVICE",
+        "labelTr": "Tekil Evrak / Tercüme / Noter / Tasdik",
+        "labelEn": "Single Document / Translation / Notary",
+        "sortOrder": 5
+      },
+      {
+        "code": "AGENT_COURIER",
+        "labelTr": "Acente & Kurye / Lojistik",
+        "labelEn": "Agent & Courier / Logistics",
+        "sortOrder": 6
+      }
+    ],
+    "VENDOR_SUBCATEGORY": [
+      {
+        "code": "CRA_ISSUANCE",
+        "parentCode": "FLAG_ADMIN",
+        "labelTr": "CRA Düzenleme",
+        "labelEn": "CRA Issuance",
+        "sortOrder": 1
+      },
+      {
+        "code": "FULL_TERM_ENDORSEMENT",
+        "parentCode": "FLAG_ADMIN",
+        "labelTr": "Full-Term Endorsement",
+        "labelEn": "Full-Term Endorsement",
+        "sortOrder": 2
+      },
+      {
+        "code": "SHIP_REGISTRATION",
+        "parentCode": "FLAG_ADMIN",
+        "labelTr": "Gemi Tescil / Bayrak İşlemleri",
+        "labelEn": "Ship Registration / Flag Services",
+        "sortOrder": 3
+      },
+      {
+        "code": "SURVEY",
+        "parentCode": "CLASS_SOCIETY",
+        "labelTr": "Sörvey / Denetim",
+        "labelEn": "Survey / Audit",
+        "sortOrder": 4
+      },
+      {
+        "code": "STATUTORY_CERT",
+        "parentCode": "CLASS_SOCIETY",
+        "labelTr": "Statütör Sertifika",
+        "labelEn": "Statutory Certificate",
+        "sortOrder": 5
+      },
+      {
+        "code": "ISM_ISPS_AUDIT",
+        "parentCode": "CLASS_SOCIETY",
+        "labelTr": "ISM / ISPS / MLC Denetimi",
+        "labelEn": "ISM / ISPS / MLC Audit",
+        "sortOrder": 6
+      },
+      {
+        "code": "STCW_COURSE",
+        "parentCode": "STCW_SERVICE",
+        "labelTr": "STCW Kursu / Tazeleme",
+        "labelEn": "STCW Course / Refreshment",
+        "sortOrder": 7
+      },
+      {
+        "code": "SEAFARER_MEDICAL",
+        "parentCode": "MEDICAL_CENTER",
+        "labelTr": "Gemiadamı Sağlık Raporu",
+        "labelEn": "Seafarer Medical Report",
+        "sortOrder": 8
+      },
+      {
+        "code": "TRANSLATION_APOSTILLE",
+        "parentCode": "SINGLE_DOC_SERVICE",
+        "labelTr": "Tercüme / Noter / Apostil",
+        "labelEn": "Translation / Notary / Apostille",
+        "sortOrder": 9
+      },
+      {
+        "code": "PORT_AGENT_COURIER",
+        "parentCode": "AGENT_COURIER",
+        "labelTr": "Liman Acenteliği / Evrak Kurye",
+        "labelEn": "Port Agency / Courier Services",
+        "sortOrder": 10
       }
     ]
   },

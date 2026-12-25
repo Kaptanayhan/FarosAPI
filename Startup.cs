@@ -15,6 +15,7 @@ using FarosAPI.WebApi.JWT;
 using FarosAPI.WebApi.Modules.COMPANIES;
 using FarosAPI.WebApi.Modules.CREW;
 using FarosAPI.WebApi.Modules.SHIPS;
+using FarosAPI.WebApi.Modules.VENDOR;
 using FarosAPI.WebApi.Services;
 using FarosAPI.WebApi.Services.Google;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -64,6 +65,7 @@ public class Startup {
                 options.AddShipsModule();
                 options.AddCompaniesModule();
                 options.AddCrewModule();
+                options.AddVendorModule();
             });
 
             builder.Modules

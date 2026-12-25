@@ -52,6 +52,10 @@
     <Folder Include="Modules\CREW\Dtos\" />
     <Folder Include="Modules\CREW\Engines\" />
     <Folder Include="Modules\CREW\Services\" />
+    <Folder Include="Modules\VENDOR\Controllers\" />
+    <Folder Include="Modules\VENDOR\Dtos\" />
+    <Folder Include="Modules\VENDOR\Engines\" />
+    <Folder Include="Modules\VENDOR\Services\" />
     <Folder Include="Modules\DRAFTMODULE\Controllers\" />
     <Folder Include="Modules\DRAFTMODULE\Dtos\" />
     <Folder Include="Modules\DRAFTMODULE\Engines\" />

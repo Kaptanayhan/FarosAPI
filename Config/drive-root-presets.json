@@ -1,5 +1,5 @@
 ﻿{
-  "version": 1,
+  "version": 2,
   "commonFolders": [
     {
       "key": "TEMPLATES",
@@ -8,6 +8,10 @@
     {
       "key": "ACCOUNT",
       "name": "ACCOUNT"
+    },
+    {
+      "key": "VENDORS",
+      "name": "VENDORS"
     },
     {
       "key": "DOCUMENTS",
@@ -198,10 +202,6 @@
         {
           "key": "SHIPS",
           "name": "SHIPS"
-        },
-        {
-          "key": "SUPPLIERS",
-          "name": "SUPPLIERS"
         },
         {
           "key": "QUOTATIONS",
