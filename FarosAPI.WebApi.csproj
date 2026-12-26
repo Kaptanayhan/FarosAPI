@@ -56,6 +56,8 @@
     <Folder Include="Modules\CATALOG\Dtos\" />
     <Folder Include="Modules\CATALOG\Engines\" />
     <Folder Include="Modules\CATALOG\Services\" />
+    <Folder Include="Modules\CERTIFICATES\Dtos\" />
+    <Folder Include="Modules\CERTIFICATES\Engines\" />
     <Folder Include="Modules\WORKORDER\Controllers\" />
     <Folder Include="Modules\WORKORDER\Dtos\" />
     <Folder Include="Modules\WORKORDER\Engines\" />
