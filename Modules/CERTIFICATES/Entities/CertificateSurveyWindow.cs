@@ -93,5 +93,14 @@ namespace FarosAPI.WebApi.Modules.CERTIFICATES.Entities
             get => _note;
             set => SetPropertyValue(nameof(Note), ref _note, value);
         }
+        
+        // Annual2OrIntermediate / Annual3OrIntermediate kapatıldığında "Annual" veya "Intermediate" değerini tutar
+        private string _completedAs;
+        [Size(30)]
+        public string CompletedAs
+        {
+            get => _completedAs;
+            set => SetPropertyValue(nameof(CompletedAs), ref _completedAs, value);
+        }
     }
 }

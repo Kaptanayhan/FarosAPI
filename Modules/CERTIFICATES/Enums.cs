@@ -47,12 +47,12 @@
     public enum SurveyWindowType
     {
         Initial = 0,
-        Annual1 = 1,
-        Annual2 = 2,
-        Intermediate = 3,
-        Annual3 = 4,
-        Annual4 = 5,
-        Renewal = 6
+        Annual1 = 1,                  // 1st Annual
+        Annual2OrIntermediate = 2,    // 2nd Annual or Intermediate
+        Annual3OrIntermediate = 3,    // 3rd Annual or Intermediate
+        Annual4 = 4,                  // 4th Annual
+        Renewal = 5,                  // Renewal (son 3 ay)
+        Intermediate = 6              // Sadece Audit5YearInt (ISM/ISPS/MLC) için
     }
 
     public enum SurveyWindowState

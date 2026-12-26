@@ -63,7 +63,6 @@ namespace FarosAPI.WebApi.Modules.CERTIFICATES.Entities
         private string _flagCode;
         [Size(10)]
         [Indexed]
-        [PathField("Bayrak Kodu")]
         public string FlagCode
         {
             get => _flagCode;

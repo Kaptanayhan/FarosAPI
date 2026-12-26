@@ -19,7 +19,6 @@ namespace FarosAPI.WebApi.Modules.CERTIFICATES.Services
         {
             var pattern = cert.CertificateType?.PatternType ?? CertificatePatternType.Hssc5Year;
 
-            // Interim / ShortTerm / Conditional / Permanent / FixedExpiry için ara sörvey penceresi üretilmez
             if (cert.IsPermanent ||
                 cert.IssueType == CertificateIssueType.Interim ||
                 cert.IssueType == CertificateIssueType.ShortTerm ||
@@ -39,26 +38,22 @@ namespace FarosAPI.WebApi.Modules.CERTIFICATES.Services
 
             if (pattern == CertificatePatternType.Hssc5Year)
             {
+                // Büyük Klas Standardı: TAM 5 SATIR
                 UpsertWindow(cert, SurveyWindowType.Annual1, 1, cycleStart.AddYears(1), cycleStart.AddYears(1).AddMonths(-3), cycleStart.AddYears(1).AddMonths(3));
-                UpsertWindow(cert, SurveyWindowType.Annual2, 2, cycleStart.AddYears(2), cycleStart.AddYears(2).AddMonths(-3), cycleStart.AddYears(2).AddMonths(3));
+                UpsertWindow(cert, SurveyWindowType.Annual2OrIntermediate, 2, cycleStart.AddYears(2), cycleStart.AddYears(2).AddMonths(-3), cycleStart.AddYears(2).AddMonths(3));
+                UpsertWindow(cert, SurveyWindowType.Annual3OrIntermediate, 3, cycleStart.AddYears(3), cycleStart.AddYears(3).AddMonths(-3), cycleStart.AddYears(3).AddMonths(3));
+                UpsertWindow(cert, SurveyWindowType.Annual4, 4, cycleStart.AddYears(4), cycleStart.AddYears(4).AddMonths(-3), cycleStart.AddYears(4).AddMonths(3));
 
-                // HSSC Intermediate: 2. yıldönümü -3 ay ↔ 3. yıldönümü +3 ay (18 aylık pencere)
-                UpsertWindow(cert, SurveyWindowType.Intermediate, 3, cycleStart.AddYears(3), cycleStart.AddYears(2).AddMonths(-3), cycleStart.AddYears(3).AddMonths(3));
-
-                UpsertWindow(cert, SurveyWindowType.Annual3, 4, cycleStart.AddYears(3), cycleStart.AddYears(3).AddMonths(-3), cycleStart.AddYears(3).AddMonths(3));
-                UpsertWindow(cert, SurveyWindowType.Annual4, 5, cycleStart.AddYears(4), cycleStart.AddYears(4).AddMonths(-3), cycleStart.AddYears(4).AddMonths(3));
-
-                // HSSC Renewal: Bitiş tarihinden son 3 ay (+3 ay yok)
-                UpsertWindow(cert, SurveyWindowType.Renewal, 6, expiry, expiry.AddMonths(-3), expiry);
+                // Renewal: Bitiş tarihinden son 3 ay (+3 ay yok)
+                UpsertWindow(cert, SurveyWindowType.Renewal, 5, expiry, expiry.AddMonths(-3), expiry);
             }
             else if (pattern == CertificatePatternType.Audit5YearInt)
             {
-                // ISM / ISPS / MLC: Annual yok, sadece Intermediate (2-3. yıl arası) ve Renewal (son 3 ay)
+                // ISM / ISPS / MLC: Annual yok, sadece Intermediate (2-3. yıl) ve Renewal (son 3 ay)
                 UpsertWindow(cert, SurveyWindowType.Intermediate, 1, cycleStart.AddYears(3), cycleStart.AddYears(2), cycleStart.AddYears(3));
                 UpsertWindow(cert, SurveyWindowType.Renewal, 2, expiry, expiry.AddMonths(-3), expiry);
             }
         }
-
         private static void UpsertWindow(
             ShipCertificate cert,
             SurveyWindowType type,
@@ -98,21 +93,7 @@ namespace FarosAPI.WebApi.Modules.CERTIFICATES.Services
         {
             var today = DateTime.Today;
 
-            // Intermediate tamamlandıysa Annual 2 veya Annual 3'ü SupersededByIntermediate yap
-            var intermediate = cert.SurveyWindows.FirstOrDefault(w => w.WindowType == SurveyWindowType.Intermediate && w.CompletedDate.HasValue);
-            if (intermediate != null && cert.CertificateType?.PatternType == CertificatePatternType.Hssc5Year)
-            {
-                var annual2 = cert.SurveyWindows.FirstOrDefault(w => w.WindowType == SurveyWindowType.Annual2 && !w.CompletedDate.HasValue);
-                var annual3 = cert.SurveyWindows.FirstOrDefault(w => w.WindowType == SurveyWindowType.Annual3 && !w.CompletedDate.HasValue);
-
-                var target = annual2 ?? annual3;
-                if (target != null)
-                {
-                    target.State = SurveyWindowState.SupersededByIntermediate;
-                    target.Note = $"Superseded by Intermediate ({intermediate.CompletedDate:yyyy-MM-dd})";
-                }
-            }
-
+            // 1. Önce her pencerenin tarih/tamamlanma durumunu güncelle
             foreach (var w in cert.SurveyWindows)
             {
                 if (w.State == SurveyWindowState.Waived || w.State == SurveyWindowState.SupersededByIntermediate)
@@ -137,8 +118,23 @@ namespace FarosAPI.WebApi.Modules.CERTIFICATES.Services
                     w.State = SurveyWindowState.Planned;
                 }
             }
-        }
 
+            // 2. HSSC 5 satırlı kural: 2. yıl kapatıldığında 3. yıla otomatik yönlendirme notu düş
+            var y2 = cert.SurveyWindows.FirstOrDefault(w => w.WindowType == SurveyWindowType.Annual2OrIntermediate);
+            var y3 = cert.SurveyWindows.FirstOrDefault(w => w.WindowType == SurveyWindowType.Annual3OrIntermediate);
+
+            if (y2 != null && y3 != null && y2.CompletedDate.HasValue && !y3.CompletedDate.HasValue)
+            {
+                if (string.Equals(y2.CompletedAs, "Intermediate", StringComparison.OrdinalIgnoreCase))
+                {
+                    y3.Note = "3rd Annual only (Intermediate completed in Year 2)";
+                }
+                else if (string.Equals(y2.CompletedAs, "Annual", StringComparison.OrdinalIgnoreCase))
+                {
+                    y3.Note = "Intermediate REQUIRED (Annual completed in Year 2)";
+                }
+            }
+        }
         private static void EvaluateStatus(ShipCertificate cert, int expiringSoonDays)
         {
             if (cert.Status == CertificateLifecycleStatus.Cancelled)
