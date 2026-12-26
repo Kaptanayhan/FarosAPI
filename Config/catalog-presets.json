@@ -1,0 +1,474 @@
+﻿{
+  "version": 1,
+  "categories": [
+    {
+      "code": "ENDORSEMENT",
+      "label": "Endorsement Services"
+    },
+    {
+      "code": "FLAG_CERT",
+      "label": "Flag Operations & Certification"
+    },
+    {
+      "code": "FLAG_OTHER",
+      "label": "Other Flag Services"
+    },
+    {
+      "code": "CLASS_SERVICES",
+      "label": "Class Services"
+    },
+    {
+      "code": "CREW_STCW",
+      "label": "Crew & STCW Services"
+    },
+    {
+      "code": "OFFSHORE_CORP",
+      "label": "Offshore & Corporate Services"
+    },
+    {
+      "code": "MISC_FEES",
+      "label": "Official Fees & Ancillary"
+    }
+  ],
+  "units": [
+    {
+      "code": "SERVICE",
+      "label": "Hizmet"
+    },
+    {
+      "code": "PER_PERSON",
+      "label": "Kişi Başı"
+    },
+    {
+      "code": "PER_CERT",
+      "label": "Belge / Sertifika Başı"
+    },
+    {
+      "code": "PER_VESSEL",
+      "label": "Gemi Başı"
+    },
+    {
+      "code": "PER_DAY",
+      "label": "Günlük"
+    },
+    {
+      "code": "FIXED_FEE",
+      "label": "Sabit Harç / Masraf"
+    }
+  ],
+  "items": [
+    {
+      "code": "END-PAN-COC",
+      "name": "Panama CoC Endorsement",
+      "categoryCode": "ENDORSEMENT",
+      "flagCode": "PAN",
+      "unitCode": "PER_PERSON",
+      "isOfficialFee": false,
+      "defaultSalePrice": 250.00,
+      "defaultCurrency": "USD",
+      "description": "CRA & Full-Term processing for CoC"
+    },
+    {
+      "code": "END-PAN-COP",
+      "name": "Panama CoP / Tanker Endorsement",
+      "categoryCode": "ENDORSEMENT",
+      "flagCode": "PAN",
+      "unitCode": "PER_CERT",
+      "isOfficialFee": false,
+      "defaultSalePrice": 180.00,
+      "defaultCurrency": "USD",
+      "description": "Tanker / special qualification endorsement"
+    },
+    {
+      "code": "END-PAN-GMDSS",
+      "name": "Panama GMDSS Endorsement",
+      "categoryCode": "ENDORSEMENT",
+      "flagCode": "PAN",
+      "unitCode": "PER_PERSON",
+      "isOfficialFee": false,
+      "defaultSalePrice": 190.00,
+      "defaultCurrency": "USD",
+      "description": "GMDSS radio operator endorsement"
+    },
+    {
+      "code": "END-PAN-CDC",
+      "name": "Panama Seaman's Book (CDC)",
+      "categoryCode": "ENDORSEMENT",
+      "flagCode": "PAN",
+      "unitCode": "PER_PERSON",
+      "isOfficialFee": false,
+      "defaultSalePrice": 280.00,
+      "defaultCurrency": "USD",
+      "description": "New issue or renewal of seaman's book"
+    },
+    {
+      "code": "END-PAN-CRA",
+      "name": "Panama CRA Application",
+      "categoryCode": "ENDORSEMENT",
+      "flagCode": "PAN",
+      "unitCode": "PER_CERT",
+      "isOfficialFee": false,
+      "defaultSalePrice": 120.00,
+      "defaultCurrency": "USD",
+      "description": "Certificate of Receipt of Application"
+    },
+    {
+      "code": "END-CMR-COC",
+      "name": "Cameroon CoC Endorsement",
+      "categoryCode": "ENDORSEMENT",
+      "flagCode": "CMR",
+      "unitCode": "PER_PERSON",
+      "isOfficialFee": false,
+      "defaultSalePrice": 290.00,
+      "defaultCurrency": "USD",
+      "description": "Cameroon flag CoC endorsement processing"
+    },
+    {
+      "code": "END-CMR-GMDSS",
+      "name": "Cameroon GMDSS Endorsement",
+      "categoryCode": "ENDORSEMENT",
+      "flagCode": "CMR",
+      "unitCode": "PER_PERSON",
+      "isOfficialFee": false,
+      "defaultSalePrice": 220.00,
+      "defaultCurrency": "USD",
+      "description": "Cameroon flag GMDSS endorsement"
+    },
+    {
+      "code": "END-LBR-COC",
+      "name": "Liberia CoC Endorsement",
+      "categoryCode": "ENDORSEMENT",
+      "flagCode": "LBR",
+      "unitCode": "PER_PERSON",
+      "isOfficialFee": false,
+      "defaultSalePrice": 270.00,
+      "defaultCurrency": "USD",
+      "description": "Liberia flag CoC endorsement"
+    },
+    {
+      "code": "END-LBR-GMDSS",
+      "name": "Liberia GMDSS Endorsement",
+      "categoryCode": "ENDORSEMENT",
+      "flagCode": "LBR",
+      "unitCode": "PER_PERSON",
+      "isOfficialFee": false,
+      "defaultSalePrice": 210.00,
+      "defaultCurrency": "USD",
+      "description": "Liberia flag GMDSS endorsement"
+    },
+    {
+      "code": "END-MHL-COC",
+      "name": "Marshall Islands CoC Endorsement",
+      "categoryCode": "ENDORSEMENT",
+      "flagCode": "MHL",
+      "unitCode": "PER_PERSON",
+      "isOfficialFee": false,
+      "defaultSalePrice": 280.00,
+      "defaultCurrency": "USD",
+      "description": "Marshall Islands CoC endorsement"
+    },
+
+    {
+      "code": "FLG-PAN-PROV",
+      "name": "Panama Provisional Registration",
+      "categoryCode": "FLAG_CERT",
+      "flagCode": "PAN",
+      "unitCode": "PER_VESSEL",
+      "isOfficialFee": false,
+      "defaultSalePrice": 1200.00,
+      "defaultCurrency": "USD",
+      "description": "Provisional Navigation Patent & Radio License"
+    },
+    {
+      "code": "FLG-PAN-PERM",
+      "name": "Panama Permanent Registration",
+      "categoryCode": "FLAG_CERT",
+      "flagCode": "PAN",
+      "unitCode": "PER_VESSEL",
+      "isOfficialFee": false,
+      "defaultSalePrice": 1500.00,
+      "defaultCurrency": "USD",
+      "description": "Permanent Navigation Patent"
+    },
+    {
+      "code": "FLG-PAN-DEL",
+      "name": "Panama Deletion Certificate",
+      "categoryCode": "FLAG_CERT",
+      "flagCode": "PAN",
+      "unitCode": "PER_VESSEL",
+      "isOfficialFee": false,
+      "defaultSalePrice": 850.00,
+      "defaultCurrency": "USD",
+      "description": "Vessel deletion from registry"
+    },
+    {
+      "code": "FLG-PAN-MSMC",
+      "name": "Panama MSMC",
+      "categoryCode": "FLAG_CERT",
+      "flagCode": "PAN",
+      "unitCode": "PER_VESSEL",
+      "isOfficialFee": false,
+      "defaultSalePrice": 450.00,
+      "defaultCurrency": "USD",
+      "description": "Minimum Safe Manning Certificate"
+    },
+    {
+      "code": "FLG-PAN-CSR",
+      "name": "Panama CSR",
+      "categoryCode": "FLAG_CERT",
+      "flagCode": "PAN",
+      "unitCode": "PER_VESSEL",
+      "isOfficialFee": false,
+      "defaultSalePrice": 350.00,
+      "defaultCurrency": "USD",
+      "description": "Continuous Synopsis Record"
+    },
+    {
+      "code": "FLG-PAN-BUNKER",
+      "name": "Panama Bunker / Wreck / CLC",
+      "categoryCode": "FLAG_CERT",
+      "flagCode": "PAN",
+      "unitCode": "PER_CERT",
+      "isOfficialFee": false,
+      "defaultSalePrice": 300.00,
+      "defaultCurrency": "USD",
+      "description": "Civil liability certificates"
+    },
+    {
+      "code": "FLG-PAN-RSL",
+      "name": "Panama Radio Station License",
+      "categoryCode": "FLAG_CERT",
+      "flagCode": "PAN",
+      "unitCode": "PER_VESSEL",
+      "isOfficialFee": false,
+      "defaultSalePrice": 500.00,
+      "defaultCurrency": "USD",
+      "description": "Ship Radio Station License (RSL)"
+    },
+
+    {
+      "code": "OTH-PAN-OWNER",
+      "name": "Change of Owner",
+      "categoryCode": "FLAG_OTHER",
+      "flagCode": "PAN",
+      "unitCode": "PER_VESSEL",
+      "isOfficialFee": false,
+      "defaultSalePrice": 750.00,
+      "defaultCurrency": "USD",
+      "description": "Registered owner update"
+    },
+    {
+      "code": "OTH-PAN-MGMT",
+      "name": "Change of Management",
+      "categoryCode": "FLAG_OTHER",
+      "flagCode": "PAN",
+      "unitCode": "PER_VESSEL",
+      "isOfficialFee": false,
+      "defaultSalePrice": 600.00,
+      "defaultCurrency": "USD",
+      "description": "ISM / technical manager update"
+    },
+    {
+      "code": "OTH-PAN-NAME",
+      "name": "Ship Name Change",
+      "categoryCode": "FLAG_OTHER",
+      "flagCode": "PAN",
+      "unitCode": "PER_VESSEL",
+      "isOfficialFee": false,
+      "defaultSalePrice": 650.00,
+      "defaultCurrency": "USD",
+      "description": "Vessel name change registration"
+    },
+    {
+      "code": "OTH-PAN-MORT",
+      "name": "Mortgage Registration / Discharge",
+      "categoryCode": "FLAG_OTHER",
+      "flagCode": "PAN",
+      "unitCode": "SERVICE",
+      "isOfficialFee": false,
+      "defaultSalePrice": 950.00,
+      "defaultCurrency": "USD",
+      "description": "Ship mortgage recording or release"
+    },
+    {
+      "code": "OTH-PAN-EXEMP",
+      "name": "Exemption / Dispensation Letter",
+      "categoryCode": "FLAG_OTHER",
+      "flagCode": "PAN",
+      "unitCode": "PER_CERT",
+      "isOfficialFee": false,
+      "defaultSalePrice": 400.00,
+      "defaultCurrency": "USD",
+      "description": "Flag state dispensation or exemption"
+    },
+
+    {
+      "code": "CLS-GEN-ENTRY",
+      "name": "Class Entry / Transfer",
+      "categoryCode": "CLASS_SERVICES",
+      "flagCode": "GEN",
+      "unitCode": "PER_VESSEL",
+      "isOfficialFee": false,
+      "defaultSalePrice": 1800.00,
+      "defaultCurrency": "USD",
+      "description": "Classification entry or transfer coordination"
+    },
+    {
+      "code": "CLS-GEN-SURVEY",
+      "name": "Annual / Renewal Survey Coordination",
+      "categoryCode": "CLASS_SERVICES",
+      "flagCode": "GEN",
+      "unitCode": "SERVICE",
+      "isOfficialFee": false,
+      "defaultSalePrice": 600.00,
+      "defaultCurrency": "USD",
+      "description": "Coordination of statutory/class surveys"
+    },
+    {
+      "code": "CLS-GEN-ISM",
+      "name": "ISM / ISPS / MLC Audit & Cert",
+      "categoryCode": "CLASS_SERVICES",
+      "flagCode": "GEN",
+      "unitCode": "SERVICE",
+      "isOfficialFee": false,
+      "defaultSalePrice": 900.00,
+      "defaultCurrency": "USD",
+      "description": "Audit coordination and certification"
+    },
+    {
+      "code": "CLS-GEN-DMLC",
+      "name": "DMLC Part I / II Review",
+      "categoryCode": "CLASS_SERVICES",
+      "flagCode": "GEN",
+      "unitCode": "PER_VESSEL",
+      "isOfficialFee": false,
+      "defaultSalePrice": 450.00,
+      "defaultCurrency": "USD",
+      "description": "Maritime Labour Convention DMLC approval"
+    },
+
+    {
+      "code": "CRW-TR-STCW",
+      "name": "STCW Certificate Renewal",
+      "categoryCode": "CREW_STCW",
+      "flagCode": "TR",
+      "unitCode": "PER_CERT",
+      "isOfficialFee": false,
+      "defaultSalePrice": 120.00,
+      "defaultCurrency": "USD",
+      "description": "Basic/advanced STCW certificate renewal"
+    },
+    {
+      "code": "CRW-TR-MED",
+      "name": "Medical Fitness Certificate",
+      "categoryCode": "CREW_STCW",
+      "flagCode": "TR",
+      "unitCode": "PER_PERSON",
+      "isOfficialFee": false,
+      "defaultSalePrice": 90.00,
+      "defaultCurrency": "USD",
+      "description": "Seafarer medical examination certificate"
+    },
+    {
+      "code": "CRW-GEN-VACC",
+      "name": "Yellow Fever / Vaccination Cert",
+      "categoryCode": "CREW_STCW",
+      "flagCode": "GEN",
+      "unitCode": "PER_PERSON",
+      "isOfficialFee": false,
+      "defaultSalePrice": 70.00,
+      "defaultCurrency": "USD",
+      "description": "International vaccination certificate"
+    },
+
+    {
+      "code": "OFF-PAN-FORM",
+      "name": "Offshore Company Formation",
+      "categoryCode": "OFFSHORE_CORP",
+      "flagCode": "PAN",
+      "unitCode": "SERVICE",
+      "isOfficialFee": false,
+      "defaultSalePrice": 1600.00,
+      "defaultCurrency": "USD",
+      "description": "Company incorporation package"
+    },
+    {
+      "code": "OFF-PAN-CLOSE",
+      "name": "Offshore Company Closure / Dissolution",
+      "categoryCode": "OFFSHORE_CORP",
+      "flagCode": "PAN",
+      "unitCode": "SERVICE",
+      "isOfficialFee": false,
+      "defaultSalePrice": 1100.00,
+      "defaultCurrency": "USD",
+      "description": "Company dissolution and striking off"
+    },
+    {
+      "code": "OFF-PAN-GS",
+      "name": "Certificate of Good Standing",
+      "categoryCode": "OFFSHORE_CORP",
+      "flagCode": "PAN",
+      "unitCode": "PER_CERT",
+      "isOfficialFee": false,
+      "defaultSalePrice": 350.00,
+      "defaultCurrency": "USD",
+      "description": "Official corporate good standing certificate"
+    },
+    {
+      "code": "OFF-PAN-REN",
+      "name": "Annual Franchise Tax & Renewal",
+      "categoryCode": "OFFSHORE_CORP",
+      "flagCode": "PAN",
+      "unitCode": "SERVICE",
+      "isOfficialFee": true,
+      "defaultSalePrice": 950.00,
+      "defaultCurrency": "USD",
+      "description": "Annual government tax and registered agent renewal"
+    },
+
+    {
+      "code": "FEE-GEN-OFF",
+      "name": "Flag Official Fee",
+      "categoryCode": "MISC_FEES",
+      "flagCode": "GEN",
+      "unitCode": "FIXED_FEE",
+      "isOfficialFee": true,
+      "defaultSalePrice": null,
+      "defaultCurrency": "USD",
+      "description": "Pass-through official authority fee"
+    },
+    {
+      "code": "FEE-GEN-DHL",
+      "name": "Courier / DHL Delivery",
+      "categoryCode": "MISC_FEES",
+      "flagCode": "GEN",
+      "unitCode": "FIXED_FEE",
+      "isOfficialFee": true,
+      "defaultSalePrice": 65.00,
+      "defaultCurrency": "USD",
+      "description": "International document courier"
+    },
+    {
+      "code": "FEE-GEN-TRANS",
+      "name": "Sworn Translation & Notary",
+      "categoryCode": "MISC_FEES",
+      "flagCode": "GEN",
+      "unitCode": "PER_CERT",
+      "isOfficialFee": false,
+      "defaultSalePrice": 85.00,
+      "defaultCurrency": "USD",
+      "description": "Translation, notarization and apostille"
+    },
+    {
+      "code": "FEE-GEN-EXP",
+      "name": "Express / Urgent Processing Fee",
+      "categoryCode": "MISC_FEES",
+      "flagCode": "GEN",
+      "unitCode": "FIXED_FEE",
+      "isOfficialFee": false,
+      "defaultSalePrice": 150.00,
+      "defaultCurrency": "USD",
+      "description": "Priority same-day or urgent handling"
+    }
+  ]
+}

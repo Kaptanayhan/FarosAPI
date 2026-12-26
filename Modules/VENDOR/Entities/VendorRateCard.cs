@@ -1,10 +1,10 @@
 ﻿using DevExpress.Persistent.Base;
 using DevExpress.Xpo;
 using FarosAPI.WebApi.Common.Entities;
+using FarosAPI.WebApi.Modules.CATALOG.Entities;
 using FarosAPI.WebApi.Modules.VENDOR.Entities;
-using System;
 
-namespace FarosAPI.WebApi.Modules.VENDORS.Entities
+namespace FarosAPI.WebApi.Modules.VENDOR.Entities
 {
     [DefaultClassOptions]
     [Persistent("VendorRateCard")]
@@ -23,29 +23,12 @@ namespace FarosAPI.WebApi.Modules.VENDORS.Entities
             set => SetPropertyValue(nameof(Vendor), ref _vendor, value);
         }
 
-        private string _serviceCode;
-        [Size(60)]
+        private CatalogItem _catalogItem;
         [Indexed]
-        public string ServiceCode
+        public CatalogItem CatalogItem
         {
-            get => _serviceCode;
-            set => SetPropertyValue(nameof(ServiceCode), ref _serviceCode, value);
-        }
-
-        private string _serviceName;
-        [Size(200)]
-        public string ServiceName
-        {
-            get => _serviceName;
-            set => SetPropertyValue(nameof(ServiceName), ref _serviceName, value);
-        }
-
-        private string _flagOrCountryCode;
-        [Size(50)]
-        public string FlagOrCountryCode
-        {
-            get => _flagOrCountryCode;
-            set => SetPropertyValue(nameof(FlagOrCountryCode), ref _flagOrCountryCode, value);
+            get => _catalogItem;
+            set => SetPropertyValue(nameof(CatalogItem), ref _catalogItem, value);
         }
 
         private decimal _costAmount;
@@ -63,25 +46,19 @@ namespace FarosAPI.WebApi.Modules.VENDORS.Entities
             set => SetPropertyValue(nameof(Currency), ref _currency, value);
         }
 
+        private string _unitCode = CatalogUnits.Service;
+        [Size(30)]
+        public string UnitCode
+        {
+            get => _unitCode;
+            set => SetPropertyValue(nameof(UnitCode), ref _unitCode, value);
+        }
+
         private int? _leadTimeDays;
         public int? LeadTimeDays
         {
             get => _leadTimeDays;
             set => SetPropertyValue(nameof(LeadTimeDays), ref _leadTimeDays, value);
-        }
-
-        private DateTime? _validFrom;
-        public DateTime? ValidFrom
-        {
-            get => _validFrom;
-            set => SetPropertyValue(nameof(ValidFrom), ref _validFrom, value);
-        }
-
-        private DateTime? _validTo;
-        public DateTime? ValidTo
-        {
-            get => _validTo;
-            set => SetPropertyValue(nameof(ValidTo), ref _validTo, value);
         }
 
         private string _notes;

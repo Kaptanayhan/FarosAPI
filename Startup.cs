@@ -12,6 +12,7 @@ using FarosAPI.WebApi.HostAdmin.Host;
 using FarosAPI.WebApi.HostAdmin.Services;
 using FarosAPI.WebApi.HostAdmin.Shared;
 using FarosAPI.WebApi.JWT;
+using FarosAPI.WebApi.Modules.CATALOG;
 using FarosAPI.WebApi.Modules.COMPANIES;
 using FarosAPI.WebApi.Modules.CREW;
 using FarosAPI.WebApi.Modules.SHIPS;
@@ -66,6 +67,7 @@ public class Startup {
                 options.AddCompaniesModule();
                 options.AddCrewModule();
                 options.AddVendorModule();
+                options.AddCatalogModule();
             });
 
             builder.Modules
