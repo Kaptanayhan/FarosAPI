@@ -9,6 +9,7 @@ namespace FarosAPI.WebApi.Modules.WORKORDER
         {
             options.BusinessObject<JobRequest>();
             options.BusinessObject<JobItem>();
+            options.BusinessObject<RuleEffectMatrix>();
             return options;
         }
     }

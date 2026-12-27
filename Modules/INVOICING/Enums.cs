@@ -1,4 +1,4 @@
-﻿namespace FarosAPI.WebApi.Modules.DRAFTMODULE
+﻿namespace FarosAPI.WebApi.Modules.INVOICING
 {
     public class Enums
     {
