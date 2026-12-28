@@ -1,4 +1,5 @@
 ﻿using DevExpress.ExpressApp.WebApi.Services;
+using FarosAPI.WebApi.Common.Entities;
 using FarosAPI.WebApi.Modules.WORKORDER.Entities;
 
 namespace FarosAPI.WebApi.Modules.WORKORDER
@@ -9,7 +10,9 @@ namespace FarosAPI.WebApi.Modules.WORKORDER
         {
             options.BusinessObject<JobRequest>();
             options.BusinessObject<JobItem>();
-            options.BusinessObject<RuleEffectMatrix>();
+            options.BusinessObject<JobTemplate>();
+            options.BusinessObject<JobTemplateItem>();
+            options.BusinessObject<ChecklistItem>();
             return options;
         }
     }
