@@ -31,6 +31,8 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
 
             var wo = os.CreateObject<JobRequest>();
             wo.Title = req.Title.Trim();
+            wo.Scope = req.Scope;
+            wo.SubCategory = req.SubCategory;
             wo.RequestType = req.RequestType;
             wo.OriginType = req.OriginType;
             wo.Priority = req.Priority;
@@ -179,8 +181,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
             item.SaleCurrency = string.IsNullOrWhiteSpace(req.SaleCurrency) ? "USD" : req.SaleCurrency.Trim().ToUpperInvariant();
             item.ExchangeRateSnapshot = req.ExchangeRateSnapshot;
             item.SourceQuoteLineOid = req.SourceQuoteLineOid;
-            item.DedupKey = req.DedupKey?.Trim();
-            item.TriggeredBy = req.TriggeredBy?.Trim();
             item.TargetDueDate = req.TargetDueDate;
             item.Notes = req.Notes;
             return item;
@@ -191,6 +191,8 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
             oid = wo.Oid,
             refCode = wo.RefCode,
             title = wo.Title,
+            scope = wo.Scope,
+            subCategory = wo.SubCategory,
             requestType = wo.RequestType,
             originType = wo.OriginType,
             operationStatus = wo.OperationStatus,
@@ -235,9 +237,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
             saleCurrency = i.SaleCurrency,
             exchangeRateSnapshot = i.ExchangeRateSnapshot,
             sourceQuoteLineOid = i.SourceQuoteLineOid,
-            dedupKey = i.DedupKey,
-            triggeredBy = i.TriggeredBy,
-            hasConflictWarning = i.HasConflictWarning,
             targetDueDate = i.TargetDueDate,
             completedDate = i.CompletedDate,
             notes = i.Notes
@@ -247,6 +246,8 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
     public class CreateWorkOrderRequest
     {
         public string Title { get; set; }
+        public WorkOrderScope Scope { get; set; } = WorkOrderScope.Ship;
+        public WorkOrderSubCategory SubCategory { get; set; } = WorkOrderSubCategory.Other;
         public WorkOrderRequestType RequestType { get; set; } = WorkOrderRequestType.CrewEnd;
         public WorkOrderOriginType OriginType { get; set; } = WorkOrderOriginType.Standard;
         public WorkOrderPriority Priority { get; set; } = WorkOrderPriority.Normal;
@@ -283,8 +284,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
         public string SaleCurrency { get; set; } = "USD";
         public decimal? ExchangeRateSnapshot { get; set; }
         public Guid? SourceQuoteLineOid { get; set; }
-        public string DedupKey { get; set; }
-        public string TriggeredBy { get; set; }
         public DateTime? TargetDueDate { get; set; }
         public string Notes { get; set; }
     }
