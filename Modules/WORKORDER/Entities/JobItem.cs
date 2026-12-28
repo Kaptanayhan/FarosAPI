@@ -13,7 +13,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
 
         protected override bool ShouldUseDynamicSequence() => false;
 
-        // Ana WorkOrder (JobRequest) bağı
         private JobRequest _jobRequest;
         [Association("JobRequest-Items")]
         [Indexed]
@@ -23,7 +22,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(JobRequest), ref _jobRequest, value);
         }
 
-        // Yan ücret / bağlı alt satır için (Verification, ek harç vb.)
         private Guid? _parentJobItemOid;
         [Indexed]
         public Guid? ParentJobItemOid
@@ -82,6 +80,7 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(CategoryCode), ref _categoryCode, value);
         }
 
+        // ISO-3 Standart: PAN, TUR, LBR, MHL, MLT, CMR, GEN
         private string _flagCode;
         [Size(10)]
         [Indexed]
@@ -91,7 +90,7 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(FlagCode), ref _flagCode, value);
         }
 
-        // İlgili hedef kayıt (Endorsement için CrewOid, Gemi sertifikası için ShipOid vb.)
+        // İlgili hedef kayıt (CrewOid, ShipOid, ShipCertificateOid vb.)
         private Guid? _targetEntityOid;
         [Indexed]
         public Guid? TargetEntityOid
@@ -108,7 +107,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(TargetEntityName), ref _targetEntityName, value);
         }
 
-        // Bağımsız Hat 1: Operasyon Durumu
         private JobItemOperationStatus _operationStatus = JobItemOperationStatus.Open;
         [Indexed]
         public JobItemOperationStatus OperationStatus
@@ -117,7 +115,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(OperationStatus), ref _operationStatus, value);
         }
 
-        // Bağımsız Hat 2: Faturalandırma Durumu
         private JobItemBillingStatus _billingStatus = JobItemBillingStatus.Unbilled;
         [Indexed]
         public JobItemBillingStatus BillingStatus
@@ -126,7 +123,7 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(BillingStatus), ref _billingStatus, value);
         }
 
-        // --- Tedarikçi & Maliyet Snapshot (VendorRateCard) ---
+        // Tedarikçi & Maliyet Snapshot
         private Guid? _vendorOid;
         [Indexed]
         public Guid? VendorOid
@@ -157,7 +154,7 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(CostCurrency), ref _costCurrency, value);
         }
 
-        // --- Satış Fiyatı & Tekliften (Quote) Fiyat Kilidi ---
+        // Satış Fiyatı & Tekliften Fiyat Kilidi
         private decimal _quantity = 1;
         public decimal Quantity
         {
@@ -200,31 +197,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
         {
             get => _sourceQuoteLineOid;
             set => SetPropertyValue(nameof(SourceQuoteLineOid), ref _sourceQuoteLineOid, value);
-        }
-
-        // --- Cascade Impact Engine & Dedup (Mükerrer İş Önleme) ---
-        private string _dedupKey;
-        [Size(150)]
-        [Indexed]
-        public string DedupKey
-        {
-            get => _dedupKey;
-            set => SetPropertyValue(nameof(DedupKey), ref _dedupKey, value);
-        }
-
-        private string _triggeredBy;
-        [Size(500)]
-        public string TriggeredBy
-        {
-            get => _triggeredBy;
-            set => SetPropertyValue(nameof(TriggeredBy), ref _triggeredBy, value);
-        }
-
-        private bool _hasConflictWarning;
-        public bool HasConflictWarning
-        {
-            get => _hasConflictWarning;
-            set => SetPropertyValue(nameof(HasConflictWarning), ref _hasConflictWarning, value);
         }
 
         private DateTime? _targetDueDate;

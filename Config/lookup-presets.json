@@ -1,5 +1,5 @@
 ﻿{
-  "version": 3,
+  "version": 4,
   "commonCategories": {
     "ENTITY_KIND": [
       {
@@ -65,76 +65,88 @@
     ],
     "COUNTRY": [
       {
-        "code": "TR",
+        "code": "TUR",
         "labelTr": "Türkiye",
         "labelEn": "Turkey",
         "sortOrder": 10
       },
       {
-        "code": "GR",
+        "code": "GRC",
         "labelTr": "Yunanistan",
         "labelEn": "Greece",
         "sortOrder": 20
       },
       {
-        "code": "PA",
+        "code": "PAN",
         "labelTr": "Panama",
         "labelEn": "Panama",
         "sortOrder": 30
       },
       {
-        "code": "MH",
+        "code": "MHL",
         "labelTr": "Marshall Adaları",
         "labelEn": "Marshall Islands",
         "sortOrder": 40
       },
       {
-        "code": "LR",
+        "code": "LBR",
         "labelTr": "Liberya",
         "labelEn": "Liberia",
         "sortOrder": 50
       },
       {
-        "code": "MT",
+        "code": "MLT",
         "labelTr": "Malta",
         "labelEn": "Malta",
         "sortOrder": 60
       },
       {
-        "code": "SG",
+        "code": "CMR",
+        "labelTr": "Kamerun",
+        "labelEn": "Cameroon",
+        "sortOrder": 65
+      },
+      {
+        "code": "SGP",
         "labelTr": "Singapur",
         "labelEn": "Singapore",
         "sortOrder": 70
       },
       {
-        "code": "CY",
+        "code": "CYP",
         "labelTr": "Kıbrıs",
         "labelEn": "Cyprus",
         "sortOrder": 80
       },
       {
-        "code": "NL",
+        "code": "NLD",
         "labelTr": "Hollanda",
         "labelEn": "Netherlands",
         "sortOrder": 90
       },
       {
-        "code": "GB",
+        "code": "GBR",
         "labelTr": "İngiltere",
         "labelEn": "United Kingdom",
         "sortOrder": 100
       },
       {
-        "code": "AE",
+        "code": "ARE",
         "labelTr": "BAE",
         "labelEn": "UAE",
         "sortOrder": 110
       },
       {
-        "code": "US",
+        "code": "USA",
         "labelTr": "ABD",
         "labelEn": "United States",
         "sortOrder": 120
+      },
+      {
+        "code": "GEN",
+        "labelTr": "Genel / Tüm Bayraklar",
+        "labelEn": "General / All Flags",
+        "sortOrder": 999
       }
     ],
     "CONTACT_DEPARTMENT": [
@@ -658,261 +670,6 @@
           }
         ],
         "DOC_TYPE_SHIP": [
-          {
-            "code": "STATUTORY_SOLAS",
-            "labelTr": "Yasal & SOLAS Sertifikaları",
-            "labelEn": "Statutory & SOLAS Certificates",
-            "color": "blue",
-            "sortOrder": 10,
-            "children": [
-              {
-                "code": "CERT_REGISTRY",
-                "labelTr": "Gemi Sicil / Bayrak Sertifikası",
-                "labelEn": "Certificate of Registry",
-                "color": "blue",
-                "sortOrder": 11
-              },
-              {
-                "code": "MSMC",
-                "labelTr": "Asgari Gemiadamı Donatım Belgesi",
-                "labelEn": "Minimum Safe Manning Certificate (MSMC)",
-                "color": "blue",
-                "sortOrder": 12
-              },
-              {
-                "code": "CSSC",
-                "labelTr": "Yük Gemisi İnşa Emniyet Sertifikası",
-                "labelEn": "Cargo Ship Safety Construction Certificate",
-                "color": "blue",
-                "sortOrder": 13
-              },
-              {
-                "code": "CSSE",
-                "labelTr": "Yük Gemisi Teçhizat Emniyet Sertifikası",
-                "labelEn": "Cargo Ship Safety Equipment Certificate (Form E)",
-                "color": "blue",
-                "sortOrder": 14
-              },
-              {
-                "code": "CSSR",
-                "labelTr": "Yük Gemisi Telsiz Emniyet Sertifikası",
-                "labelEn": "Cargo Ship Safety Radio Certificate (Form R)",
-                "color": "blue",
-                "sortOrder": 15
-              },
-              {
-                "code": "PSSC",
-                "labelTr": "Yolcu Gemisi Emniyet Sertifikası",
-                "labelEn": "Passenger Ship Safety Certificate",
-                "color": "blue",
-                "sortOrder": 16
-              },
-              {
-                "code": "ITC_1969",
-                "labelTr": "Uluslararası Tonilato Sertifikası",
-                "labelEn": "International Tonnage Certificate (ITC 69)",
-                "color": "blue",
-                "sortOrder": 17
-              },
-              {
-                "code": "RADIO_LICENCE",
-                "labelTr": "Gemi Telsiz İstasyon Ruhsatı",
-                "labelEn": "Ship Station Radio Licence",
-                "color": "blue",
-                "sortOrder": 18
-              },
-              {
-                "code": "CSR",
-                "labelTr": "Sürekli Özet Kayıt (CSR)",
-                "labelEn": "Continuous Synopsis Record (CSR)",
-                "color": "blue",
-                "sortOrder": 19
-              }
-            ]
-          },
-          {
-            "code": "CLASS_LOADLINE",
-            "labelTr": "Klas & Yükleme Sınırı",
-            "labelEn": "Class & Load Line",
-            "color": "violet",
-            "sortOrder": 20,
-            "children": [
-              {
-                "code": "CLASS_CERT",
-                "labelTr": "Klas Sertifikası (Gövde & Makine)",
-                "labelEn": "Certificate of Classification",
-                "color": "violet",
-                "sortOrder": 21
-              },
-              {
-                "code": "ILLC",
-                "labelTr": "Uluslararası Yükleme Sınırı Sertifikası",
-                "labelEn": "International Load Line Certificate (ILLC)",
-                "color": "violet",
-                "sortOrder": 22
-              },
-              {
-                "code": "LIFTING_GEAR",
-                "labelTr": "Kaldırma Teçhizatı Sertifikası (CG)",
-                "labelEn": "Lifting Appliances / Cargo Gear Register",
-                "color": "violet",
-                "sortOrder": 23
-              }
-            ]
-          },
-          {
-            "code": "MARPOL_ENV",
-            "labelTr": "MARPOL & Çevre Sertifikaları",
-            "labelEn": "MARPOL & Environmental",
-            "color": "emerald",
-            "sortOrder": 30,
-            "children": [
-              {
-                "code": "IOPP",
-                "labelTr": "Petrol Kirliliği Önleme Sertifikası (IOPP)",
-                "labelEn": "International Oil Pollution Prevention (IOPP)",
-                "color": "emerald",
-                "sortOrder": 31
-              },
-              {
-                "code": "IAPP",
-                "labelTr": "Hava Kirliliği Önleme Sertifikası (IAPP)",
-                "labelEn": "International Air Pollution Prevention (IAPP)",
-                "color": "emerald",
-                "sortOrder": 32
-              },
-              {
-                "code": "ISPP",
-                "labelTr": "Pis Su Kirliliği Önleme Sertifikası (ISPP)",
-                "labelEn": "International Sewage Pollution Prevention (ISPP)",
-                "color": "emerald",
-                "sortOrder": 33
-              },
-              {
-                "code": "IEE",
-                "labelTr": "Uluslararası Enerji Verimliliği Sertifikası (IEE)",
-                "labelEn": "International Energy Efficiency Certificate (IEE)",
-                "color": "emerald",
-                "sortOrder": 34
-              },
-              {
-                "code": "IBWM",
-                "labelTr": "Balast Suyu Yönetim Sertifikası (IBWM)",
-                "labelEn": "International Ballast Water Management Certificate",
-                "color": "emerald",
-                "sortOrder": 35
-              },
-              {
-                "code": "AFS",
-                "labelTr": "Zehirli Boya (AFS) Sertifikası",
-                "labelEn": "International Anti-Fouling System Certificate",
-                "color": "emerald",
-                "sortOrder": 36
-              },
-              {
-                "code": "NLS_COF",
-                "labelTr": "Zararlı Sıvı Madde / Uygunluk Sertifikası",
-                "labelEn": "Certificate of Fitness (IBC / IGC / NLS)",
-                "color": "emerald",
-                "sortOrder": 37
-              },
-              {
-                "code": "IHM_CERT",
-                "labelTr": "Tehlikeli Madde Envanteri (IHM)",
-                "labelEn": "Inventory of Hazardous Materials (IHM)",
-                "color": "emerald",
-                "sortOrder": 38
-              }
-            ]
-          },
-          {
-            "code": "ISM_ISPS_MLC",
-            "labelTr": "ISM, ISPS & MLC",
-            "labelEn": "ISM, ISPS & MLC",
-            "color": "amber",
-            "sortOrder": 40,
-            "children": [
-              {
-                "code": "SMC",
-                "labelTr": "Emniyet Yönetimi Sertifikası (SMC)",
-                "labelEn": "Safety Management Certificate (SMC)",
-                "color": "amber",
-                "sortOrder": 41
-              },
-              {
-                "code": "DOC_COPY",
-                "labelTr": "Uygunluk Belgesi Kopyası (DOC)",
-                "labelEn": "Document of Compliance (DOC Copy)",
-                "color": "amber",
-                "sortOrder": 42
-              },
-              {
-                "code": "ISSC",
-                "labelTr": "Uluslararası Gemi Güvenlik Sertifikası (ISSC)",
-                "labelEn": "International Ship Security Certificate (ISSC)",
-                "color": "amber",
-                "sortOrder": 43
-              },
-              {
-                "code": "MLC_CERT",
-                "labelTr": "Denizcilik Çalışma Sözleşmesi Sertifikası (MLC)",
-                "labelEn": "Maritime Labour Certificate (MLC)",
-                "color": "amber",
-                "sortOrder": 44
-              },
-              {
-                "code": "SSCEC",
-                "labelTr": "Gemi Sağlık / Farelerden Arındırma Belgesi",
-                "labelEn": "Ship Sanitation Control (Exemption) Certificate",
-                "color": "amber",
-                "sortOrder": 45
-              }
-            ]
-          },
-          {
-            "code": "INSURANCE_LIAB",
-            "labelTr": "Sigorta & Sorumluluk (P&I / CLC)",
-            "labelEn": "Insurance & Liability",
-            "color": "rose",
-            "sortOrder": 50,
-            "children": [
-              {
-                "code": "PI_CERT",
-                "labelTr": "P&I Sigorta Sertifikası",
-                "labelEn": "P&I Certificate of Entry",
-                "color": "rose",
-                "sortOrder": 51
-              },
-              {
-                "code": "CLC_OIL",
-                "labelTr": "CLC Petrol Kirliliği Sorumluluk Belgesi",
-                "labelEn": "CLC Certificate (Oil Pollution)",
-                "color": "rose",
-                "sortOrder": 52
-              },
-              {
-                "code": "BCC_BUNKER",
-                "labelTr": "Yakıt Kirliliği Sigorta Belgesi (Bunker)",
-                "labelEn": "Bunker Civil Liability Certificate (BCC)",
-                "color": "rose",
-                "sortOrder": 53
-              },
-              {
-                "code": "WRC",
-                "labelTr": "Enkaz Kaldırma Sigorta Belgesi (WRC)",
-                "labelEn": "Wreck Removal Convention Certificate (WRC)",
-                "color": "rose",
-                "sortOrder": 54
-              },
-              {
-                "code": "MLC_FIN_SEC",
-                "labelTr": "MLC Mali Teminat Belgesi (Reg. 2.5.2 / 4.2)",
-                "labelEn": "MLC Financial Security Certificates",
-                "color": "rose",
-                "sortOrder": 55
-              }
-            ]
-          },
           {
             "code": "PLANS_MANUALS",
             "labelTr": "Onaylı Plan & Manueller",

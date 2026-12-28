@@ -13,7 +13,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
 
         protected override bool ShouldUseDynamicSequence() => false;
 
-        // Örn: "Panama Change of Management"
         private string _name;
         [Size(200)]
         public string Name
@@ -22,7 +21,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(Name), ref _name, value);
         }
 
-        // Örn: "CHANGE_OF_MANAGEMENT" (opsiyonel kısa kod)
         private string _code;
         [Size(80)]
         [Indexed]
@@ -32,7 +30,24 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(Code), ref _code, value);
         }
 
-        // Bayrak filtresi (PAN, LBR, GEN vb.)
+        // 2 Kademeli Sabit Kategori
+        private WorkOrderScope _scope = WorkOrderScope.Ship;
+        [Indexed]
+        public WorkOrderScope Scope
+        {
+            get => _scope;
+            set => SetPropertyValue(nameof(Scope), ref _scope, value);
+        }
+
+        private WorkOrderSubCategory _subCategory = WorkOrderSubCategory.Other;
+        [Indexed]
+        public WorkOrderSubCategory SubCategory
+        {
+            get => _subCategory;
+            set => SetPropertyValue(nameof(SubCategory), ref _subCategory, value);
+        }
+
+        // ISO-3 Bayrak filtresi (PAN, TUR, LBR, MHL, GEN vb.)
         private string _flagCode = "GEN";
         [Size(10)]
         [Indexed]
@@ -42,7 +57,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(FlagCode), ref _flagCode, value);
         }
 
-        // Zorunlu CatalogItem bağlantısı
         private Guid _catalogItemOid;
         [Indexed]
         public Guid CatalogItemOid
@@ -51,7 +65,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(CatalogItemOid), ref _catalogItemOid, value);
         }
 
-        // Rehber / adım adım açıklama metni
         private string _description;
         [Size(SizeAttribute.Unlimited)]
         public string Description
@@ -60,7 +73,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(Description), ref _description, value);
         }
 
-        // İlgili başvuru formu kodları (virgülle ayrılmış: "APP_POA,PAN_REG")
         private string _applicationFormCodesCsv;
         [Size(500)]
         public string ApplicationFormCodesCsv
@@ -69,7 +81,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(ApplicationFormCodesCsv), ref _applicationFormCodesCsv, value);
         }
 
-        // Etkilenen alt şablon kodları (virgülle ayrılmış: "MSMC_CHANGE,DMLC_CHANGE")
         private string _affectedTemplateCodesCsv;
         [Size(500)]
         public string AffectedTemplateCodesCsv
@@ -78,7 +89,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(AffectedTemplateCodesCsv), ref _affectedTemplateCodesCsv, value);
         }
 
-        // Alt checklist / gereksinim maddeleri
         [Association("JobTemplate-Items"), DevExpress.Xpo.Aggregated]
         public XPCollection<JobTemplateItem> Items => GetCollection<JobTemplateItem>(nameof(Items));
     }

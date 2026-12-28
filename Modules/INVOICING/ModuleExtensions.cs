@@ -8,6 +8,7 @@ namespace FarosAPI.WebApi.Modules.INVOICING
         public static void AddInvoiceModule(this WebApiOptions options) // <-- CertificateModuleExtensions ile aynı tip
         {
             options.BusinessObject<InvoiceLine>();
+            options.BusinessObject<InvoiceLineItem>();
         }
     }
 }

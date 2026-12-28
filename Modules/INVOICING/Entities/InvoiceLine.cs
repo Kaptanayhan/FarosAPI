@@ -164,5 +164,12 @@ namespace FarosAPI.WebApi.Modules.INVOICING.Entities
             get => _notes;
             set => SetPropertyValue(nameof(Notes), ref _notes, value);
         }
+
+        [Association("InvoiceLine-Items"), DevExpress.Xpo.Aggregated]
+        public XPCollection<InvoiceLineItem> Items => GetCollection<InvoiceLineItem>(nameof(Items));
+
+        // Alt kalemlerin otomatik toplamı (NonPersistent — her zaman güncel)
+        [NonPersistent]
+        public decimal NetTotalAmount => Items.Sum(x => x.Quantity * x.UnitPrice);
     }
 }

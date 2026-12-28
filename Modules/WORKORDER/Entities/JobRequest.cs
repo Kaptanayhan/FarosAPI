@@ -21,10 +21,8 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
     {
         public JobRequest(Session session) : base(session) { }
 
-        // RefCode otomatik üretilsin (DocumentSequence -> WO-00001...)
         protected override bool ShouldUseDynamicSequence() => true;
 
-        // StorageRulesController.GetMetadata listesinde RefCode'un görünmesi için alias
         [NonPersistent]
         [PathField("WorkOrder Ref Code")]
         public string WorkOrderRefCode => RefCode;
@@ -38,7 +36,27 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(Title), ref _title, value);
         }
 
-        private WorkOrderRequestType _requestType = WorkOrderRequestType.CrewEnd;
+        // 2 Kademeli Sabit Kategori (Yeni Standart)
+        private WorkOrderScope _scope = WorkOrderScope.Ship;
+        [Indexed]
+        [PathField("Ana Kategori")]
+        public WorkOrderScope Scope
+        {
+            get => _scope;
+            set => SetPropertyValue(nameof(Scope), ref _scope, value);
+        }
+
+        private WorkOrderSubCategory _subCategory = WorkOrderSubCategory.Other;
+        [Indexed]
+        [PathField("Alt İş Tipi")]
+        public WorkOrderSubCategory SubCategory
+        {
+            get => _subCategory;
+            set => SetPropertyValue(nameof(SubCategory), ref _subCategory, value);
+        }
+
+        // Geriye dönük uyumluluk için korundu
+        private WorkOrderRequestType _requestType = WorkOrderRequestType.ShipCert;
         [Indexed]
         [PathField("İş Tipi")]
         public WorkOrderRequestType RequestType
@@ -55,7 +73,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(OriginType), ref _originType, value);
         }
 
-        // Bağımsız Hat 1: Operasyon Durumu
         private WorkOrderOperationStatus _operationStatus = WorkOrderOperationStatus.Open;
         [Indexed]
         public WorkOrderOperationStatus OperationStatus
@@ -64,7 +81,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(OperationStatus), ref _operationStatus, value);
         }
 
-        // Bağımsız Hat 2: Muhasebe / Faturalandırma Durumu
         private WorkOrderBillingStatus _billingStatus = WorkOrderBillingStatus.Unbilled;
         [Indexed]
         public WorkOrderBillingStatus BillingStatus
@@ -97,6 +113,7 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(ShipOid), ref _shipOid, value);
         }
 
+        // ISO-3 Standart: PAN, TUR, LBR, MHL, MLT, CMR, GEN
         private string _flagCode;
         [Size(10)]
         [Indexed]
@@ -107,7 +124,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(FlagCode), ref _flagCode, value);
         }
 
-        // Müşteri referans no / PO no
         private string _customerReference;
         [Size(100)]
         [PathField("Müşteri Referansı")]
@@ -117,7 +133,7 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(CustomerReference), ref _customerReference, value);
         }
 
-        // Tekliften (Quote) dönüşüm izi (Fiyat kilitli akış)
+        // Tekliften (Quote) dönüşüm izi
         private Guid? _sourceQuoteOid;
         [Indexed]
         public Guid? SourceQuoteOid

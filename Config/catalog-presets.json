@@ -1,5 +1,5 @@
 ﻿{
-  "version": 1,
+  "version": 3,
   "categories": [
     {
       "code": "ENDORSEMENT",
@@ -167,7 +167,6 @@
       "defaultCurrency": "USD",
       "description": "Marshall Islands CoC endorsement"
     },
-
     {
       "code": "FLG-PAN-PROV",
       "name": "Panama Provisional Registration",
@@ -245,7 +244,6 @@
       "defaultCurrency": "USD",
       "description": "Ship Radio Station License (RSL)"
     },
-
     {
       "code": "OTH-PAN-OWNER",
       "name": "Change of Owner",
@@ -301,7 +299,6 @@
       "defaultCurrency": "USD",
       "description": "Flag state dispensation or exemption"
     },
-
     {
       "code": "CLS-GEN-ENTRY",
       "name": "Class Entry / Transfer",
@@ -346,12 +343,11 @@
       "defaultCurrency": "USD",
       "description": "Maritime Labour Convention DMLC approval"
     },
-
     {
-      "code": "CRW-TR-STCW",
+      "code": "CRW-TUR-STCW",
       "name": "STCW Certificate Renewal",
       "categoryCode": "CREW_STCW",
-      "flagCode": "TR",
+      "flagCode": "TUR",
       "unitCode": "PER_CERT",
       "isOfficialFee": false,
       "defaultSalePrice": 120.00,
@@ -359,10 +355,10 @@
       "description": "Basic/advanced STCW certificate renewal"
     },
     {
-      "code": "CRW-TR-MED",
+      "code": "CRW-TUR-MED",
       "name": "Medical Fitness Certificate",
       "categoryCode": "CREW_STCW",
-      "flagCode": "TR",
+      "flagCode": "TUR",
       "unitCode": "PER_PERSON",
       "isOfficialFee": false,
       "defaultSalePrice": 90.00,
@@ -380,7 +376,6 @@
       "defaultCurrency": "USD",
       "description": "International vaccination certificate"
     },
-
     {
       "code": "OFF-PAN-FORM",
       "name": "Offshore Company Formation",
@@ -425,7 +420,6 @@
       "defaultCurrency": "USD",
       "description": "Annual government tax and registered agent renewal"
     },
-
     {
       "code": "FEE-GEN-OFF",
       "name": "Flag Official Fee",
