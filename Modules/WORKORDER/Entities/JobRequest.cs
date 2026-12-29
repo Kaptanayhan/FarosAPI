@@ -36,10 +36,18 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(Title), ref _title, value);
         }
 
-        // 2 Kademeli Sabit Kategori (Yeni Standart)
+        // Rehber / Instructions / Description
+        private string _notes;
+        [Size(SizeAttribute.Unlimited)]
+        public string Notes
+        {
+            get => _notes;
+            set => SetPropertyValue(nameof(Notes), ref _notes, value);
+        }
+
+        // 2 Kademeli Sabit Kategori
         private WorkOrderScope _scope = WorkOrderScope.Ship;
         [Indexed]
-        [PathField("Ana Kategori")]
         public WorkOrderScope Scope
         {
             get => _scope;
@@ -48,31 +56,13 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
 
         private WorkOrderSubCategory _subCategory = WorkOrderSubCategory.Other;
         [Indexed]
-        [PathField("Alt İş Tipi")]
         public WorkOrderSubCategory SubCategory
         {
             get => _subCategory;
             set => SetPropertyValue(nameof(SubCategory), ref _subCategory, value);
         }
 
-        // Geriye dönük uyumluluk için korundu
-        private WorkOrderRequestType _requestType = WorkOrderRequestType.ShipCert;
-        [Indexed]
-        [PathField("İş Tipi")]
-        public WorkOrderRequestType RequestType
-        {
-            get => _requestType;
-            set => SetPropertyValue(nameof(RequestType), ref _requestType, value);
-        }
-
-        private WorkOrderOriginType _originType = WorkOrderOriginType.Standard;
-        [Indexed]
-        public WorkOrderOriginType OriginType
-        {
-            get => _originType;
-            set => SetPropertyValue(nameof(OriginType), ref _originType, value);
-        }
-
+        // Durumlar
         private WorkOrderOperationStatus _operationStatus = WorkOrderOperationStatus.Open;
         [Indexed]
         public WorkOrderOperationStatus OperationStatus
@@ -96,7 +86,7 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(Priority), ref _priority, value);
         }
 
-        // Ana İlişkiler
+        // İlişkili Kayıt (Company altında yaşar; Ship / Crew opsiyonel)
         private Guid? _companyOid;
         [Indexed]
         public Guid? CompanyOid
@@ -113,6 +103,14 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(ShipOid), ref _shipOid, value);
         }
 
+        private Guid? _crewOid;
+        [Indexed]
+        public Guid? CrewOid
+        {
+            get => _crewOid;
+            set => SetPropertyValue(nameof(CrewOid), ref _crewOid, value);
+        }
+
         // ISO-3 Standart: PAN, TUR, LBR, MHL, MLT, CMR, GEN
         private string _flagCode;
         [Size(10)]
@@ -126,31 +124,13 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
 
         private string _customerReference;
         [Size(100)]
-        [PathField("Müşteri Referansı")]
         public string CustomerReference
         {
             get => _customerReference;
             set => SetPropertyValue(nameof(CustomerReference), ref _customerReference, value);
         }
 
-        // Tekliften (Quote) dönüşüm izi
-        private Guid? _sourceQuoteOid;
-        [Indexed]
-        public Guid? SourceQuoteOid
-        {
-            get => _sourceQuoteOid;
-            set => SetPropertyValue(nameof(SourceQuoteOid), ref _sourceQuoteOid, value);
-        }
-
-        private string _sourceQuoteRefCode;
-        [Size(60)]
-        public string SourceQuoteRefCode
-        {
-            get => _sourceQuoteRefCode;
-            set => SetPropertyValue(nameof(SourceQuoteRefCode), ref _sourceQuoteRefCode, value);
-        }
-
-        // Tarihler
+        // Tarihler & Atama
         private DateTime _openedDate = DateTime.UtcNow;
         public DateTime OpenedDate
         {
@@ -180,15 +160,6 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Entities
             set => SetPropertyValue(nameof(AssignedUserOid), ref _assignedUserOid, value);
         }
 
-        private string _notes;
-        [Size(SizeAttribute.Unlimited)]
-        public string Notes
-        {
-            get => _notes;
-            set => SetPropertyValue(nameof(Notes), ref _notes, value);
-        }
-
-        // Alt İş Satırları (JobItem)
         [Association("JobRequest-Items"), DevExpress.Xpo.Aggregated]
         public XPCollection<JobItem> Items => GetCollection<JobItem>(nameof(Items));
     }

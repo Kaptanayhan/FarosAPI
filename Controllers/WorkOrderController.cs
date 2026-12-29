@@ -31,22 +31,19 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
 
             var wo = os.CreateObject<JobRequest>();
             wo.Title = req.Title.Trim();
+            wo.Notes = req.Notes;
             wo.Scope = req.Scope;
             wo.SubCategory = req.SubCategory;
-            wo.RequestType = req.RequestType;
-            wo.OriginType = req.OriginType;
             wo.Priority = req.Priority;
             wo.OperationStatus = WorkOrderOperationStatus.Open;
             wo.BillingStatus = WorkOrderBillingStatus.Unbilled;
             wo.CompanyOid = req.CompanyOid;
             wo.ShipOid = req.ShipOid;
+            wo.CrewOid = req.CrewOid;
             wo.FlagCode = req.FlagCode?.Trim().ToUpperInvariant();
             wo.CustomerReference = req.CustomerReference?.Trim();
-            wo.SourceQuoteOid = req.SourceQuoteOid;
-            wo.SourceQuoteRefCode = req.SourceQuoteRefCode?.Trim();
             wo.TargetDueDate = req.TargetDueDate;
             wo.AssignedUserOid = req.AssignedUserOid;
-            wo.Notes = req.Notes;
 
             if (req.Items != null && req.Items.Count > 0)
             {
@@ -75,7 +72,7 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
             return Ok(MapWorkOrderResponse(wo));
         }
 
-        // 3. Mevcut WorkOrder'a yeni satır (JobItem) ekle (SubFee / Main / AdHoc)
+        // 3. Mevcut WorkOrder'a yeni satır (JobItem) ekle
         [HttpPost("{workOrderOid:guid}/items")]
         public IActionResult AddItem(Guid workOrderOid, [FromBody] CreateJobItemRequest req)
         {
@@ -93,7 +90,7 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
             return Ok(MapItemResponse(item));
         }
 
-        // 4. Operasyon Hattı durum güncelleme (Billing hattını bloklamaz)
+        // 4. Operasyon Hattı durum güncelleme
         [HttpPatch("{oid:guid}/operation-status")]
         public IActionResult UpdateOperationStatus(Guid oid, [FromBody] UpdateOperationStatusRequest req)
         {
@@ -118,7 +115,7 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
             });
         }
 
-        // 5. Account / Billing Hattı durum güncelleme (Operasyon hattını bloklamaz)
+        // 5. Account / Billing Hattı durum güncelleme
         [HttpPatch("{oid:guid}/billing-status")]
         public IActionResult UpdateBillingStatus(Guid oid, [FromBody] UpdateBillingStatusRequest req)
         {
@@ -159,29 +156,15 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
         {
             var item = os.CreateObject<JobItem>();
             item.JobRequest = wo;
-            item.ParentJobItemOid = req.ParentJobItemOid;
-            item.LineKind = req.LineKind;
             item.LineNumber = lineNumber;
             item.CatalogItemOid = req.CatalogItemOid;
             item.ServiceCode = req.ServiceCode?.Trim();
             item.ServiceName = req.ServiceName?.Trim();
-            item.CategoryCode = req.CategoryCode?.Trim();
             item.FlagCode = (req.FlagCode ?? wo.FlagCode)?.Trim().ToUpperInvariant();
-            item.TargetEntityOid = req.TargetEntityOid;
-            item.TargetEntityName = req.TargetEntityName?.Trim();
-            item.OperationStatus = JobItemOperationStatus.Open;
-            item.BillingStatus = JobItemBillingStatus.Unbilled;
-            item.VendorOid = req.VendorOid;
-            item.VendorRateCardOid = req.VendorRateCardOid;
-            item.CostAmount = req.CostAmount;
-            item.CostCurrency = string.IsNullOrWhiteSpace(req.CostCurrency) ? "USD" : req.CostCurrency.Trim().ToUpperInvariant();
             item.Quantity = req.Quantity <= 0 ? 1 : req.Quantity;
             item.UnitSalePrice = req.UnitSalePrice;
-            item.LockedUnitPrice = req.LockedUnitPrice;
             item.SaleCurrency = string.IsNullOrWhiteSpace(req.SaleCurrency) ? "USD" : req.SaleCurrency.Trim().ToUpperInvariant();
-            item.ExchangeRateSnapshot = req.ExchangeRateSnapshot;
-            item.SourceQuoteLineOid = req.SourceQuoteLineOid;
-            item.TargetDueDate = req.TargetDueDate;
+            item.BillingStatus = JobItemBillingStatus.Unbilled;
             item.Notes = req.Notes;
             return item;
         }
@@ -191,54 +174,36 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
             oid = wo.Oid,
             refCode = wo.RefCode,
             title = wo.Title,
+            notes = wo.Notes,
             scope = wo.Scope,
             subCategory = wo.SubCategory,
-            requestType = wo.RequestType,
-            originType = wo.OriginType,
             operationStatus = wo.OperationStatus,
             billingStatus = wo.BillingStatus,
             priority = wo.Priority,
             companyOid = wo.CompanyOid,
             shipOid = wo.ShipOid,
+            crewOid = wo.CrewOid,
             flagCode = wo.FlagCode,
             customerReference = wo.CustomerReference,
-            sourceQuoteOid = wo.SourceQuoteOid,
-            sourceQuoteRefCode = wo.SourceQuoteRefCode,
             openedDate = wo.OpenedDate,
             targetDueDate = wo.TargetDueDate,
             completedDate = wo.CompletedDate,
             assignedUserOid = wo.AssignedUserOid,
-            notes = wo.Notes,
             items = wo.Items.OrderBy(i => i.LineNumber).Select(MapItemResponse).ToList()
         };
 
         private static object MapItemResponse(JobItem i) => new
         {
             oid = i.Oid,
-            parentJobItemOid = i.ParentJobItemOid,
-            lineKind = i.LineKind,
             lineNumber = i.LineNumber,
             catalogItemOid = i.CatalogItemOid,
             serviceCode = i.ServiceCode,
             serviceName = i.ServiceName,
-            categoryCode = i.CategoryCode,
             flagCode = i.FlagCode,
-            targetEntityOid = i.TargetEntityOid,
-            targetEntityName = i.TargetEntityName,
-            operationStatus = i.OperationStatus,
-            billingStatus = i.BillingStatus,
-            vendorOid = i.VendorOid,
-            vendorRateCardOid = i.VendorRateCardOid,
-            costAmount = i.CostAmount,
-            costCurrency = i.CostCurrency,
             quantity = i.Quantity,
             unitSalePrice = i.UnitSalePrice,
-            lockedUnitPrice = i.LockedUnitPrice,
             saleCurrency = i.SaleCurrency,
-            exchangeRateSnapshot = i.ExchangeRateSnapshot,
-            sourceQuoteLineOid = i.SourceQuoteLineOid,
-            targetDueDate = i.TargetDueDate,
-            completedDate = i.CompletedDate,
+            billingStatus = i.BillingStatus,
             notes = i.Notes
         };
     }
@@ -246,45 +211,29 @@ namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
     public class CreateWorkOrderRequest
     {
         public string Title { get; set; }
+        public string Notes { get; set; }
         public WorkOrderScope Scope { get; set; } = WorkOrderScope.Ship;
         public WorkOrderSubCategory SubCategory { get; set; } = WorkOrderSubCategory.Other;
-        public WorkOrderRequestType RequestType { get; set; } = WorkOrderRequestType.CrewEnd;
-        public WorkOrderOriginType OriginType { get; set; } = WorkOrderOriginType.Standard;
         public WorkOrderPriority Priority { get; set; } = WorkOrderPriority.Normal;
         public Guid? CompanyOid { get; set; }
         public Guid? ShipOid { get; set; }
+        public Guid? CrewOid { get; set; }
         public string FlagCode { get; set; }
         public string CustomerReference { get; set; }
-        public Guid? SourceQuoteOid { get; set; }
-        public string SourceQuoteRefCode { get; set; }
         public DateTime? TargetDueDate { get; set; }
         public Guid? AssignedUserOid { get; set; }
-        public string Notes { get; set; }
         public List<CreateJobItemRequest> Items { get; set; } = new();
     }
 
     public class CreateJobItemRequest
     {
-        public Guid? ParentJobItemOid { get; set; }
-        public JobItemLineKind LineKind { get; set; } = JobItemLineKind.Main;
         public Guid? CatalogItemOid { get; set; }
         public string ServiceCode { get; set; }
         public string ServiceName { get; set; }
-        public string CategoryCode { get; set; }
         public string FlagCode { get; set; }
-        public Guid? TargetEntityOid { get; set; }
-        public string TargetEntityName { get; set; }
-        public Guid? VendorOid { get; set; }
-        public Guid? VendorRateCardOid { get; set; }
-        public decimal CostAmount { get; set; }
-        public string CostCurrency { get; set; } = "USD";
         public decimal Quantity { get; set; } = 1;
         public decimal? UnitSalePrice { get; set; }
-        public decimal? LockedUnitPrice { get; set; }
         public string SaleCurrency { get; set; } = "USD";
-        public decimal? ExchangeRateSnapshot { get; set; }
-        public Guid? SourceQuoteLineOid { get; set; }
-        public DateTime? TargetDueDate { get; set; }
         public string Notes { get; set; }
     }
 
