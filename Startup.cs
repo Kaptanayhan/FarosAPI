@@ -16,6 +16,7 @@ using FarosAPI.WebApi.Modules.CATALOG;
 using FarosAPI.WebApi.Modules.CERTIFICATES;
 using FarosAPI.WebApi.Modules.COMPANIES;
 using FarosAPI.WebApi.Modules.CREW;
+using FarosAPI.WebApi.Modules.ENDORSEMENT;
 using FarosAPI.WebApi.Modules.INVOICING;
 using FarosAPI.WebApi.Modules.SHIPS;
 using FarosAPI.WebApi.Modules.VENDOR;
@@ -74,6 +75,7 @@ public class Startup {
                 options.AddWorkOrderModule();
                 options.AddCertificateModule();
                 options.AddInvoiceModule();
+                options.AddEndorsementModule();
             });
 
             builder.Modules
