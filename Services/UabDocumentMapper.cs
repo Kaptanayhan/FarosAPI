@@ -81,8 +81,8 @@ namespace FarosAPI.WebApi.Services
                 string? issuingAuthority = null,
                 string? description = null)
             {
+                // Önce aynı UAB StoredFileName'i bul (DocumentType değiştiyse mükerrer açmasın, güncellesin)
                 var existing = existingDocs.FirstOrDefault(d =>
-                    string.Equals(d.DocumentType, docType, StringComparison.OrdinalIgnoreCase) &&
                     string.Equals(d.StoredFileName, storedKey, StringComparison.OrdinalIgnoreCase));
 
                 bool isNew = existing == null;
@@ -131,8 +131,10 @@ namespace FarosAPI.WebApi.Services
                     var stcw = GetString(cert, "stcwRule");
                     var expiry = ParseTrDate(GetString(cert, "dateOfExpiry"));
 
+                    var mappedDocType = ResolveDocTypeFromStcw(stcw, displayName, "STCW");
+
                     UpsertDoc(
-                        docType: "STCW",
+                        docType: mappedDocType,
                         fileName: displayName,
                         issueDate: issue,
                         expiryDate: expiry,
@@ -144,7 +146,7 @@ namespace FarosAPI.WebApi.Services
                 }
             }
 
-            // 2. ÖNCELİK: Yeterlikler (Competences - COC / GMDSS)
+            // 2. ÖNCELİK: Yeterlikler (Competences - COC / GMDSS / CoP)
             if (walletEl.ValueKind == JsonValueKind.Object &&
                 walletEl.TryGetProperty("competences", out var comps) &&
                 comps.ValueKind == JsonValueKind.Array)
@@ -160,14 +162,18 @@ namespace FarosAPI.WebApi.Services
                     var approvedBy = GetString(comp, "approvedBy");
                     var expiry = ParseTrDate(GetString(comp, "validity"));
 
+                    var englishCapacity = ExtractEnglishCapacity(comp, level);
                     var isGmdss = level.Contains("GMDSS", StringComparison.OrdinalIgnoreCase)
                                   || (stcw?.Contains("IV/2", StringComparison.OrdinalIgnoreCase) ?? false);
+
+                    var fallbackType = isGmdss ? "GMDSS_GOC" : "COC";
+                    var mappedDocType = ResolveDocTypeFromStcw(stcw, englishCapacity, fallbackType);
 
                     var desc = BuildCompetenceDescription(comp, stcw);
 
                     UpsertDoc(
-                        docType: isGmdss ? "GMDSS" : "COC",
-                        fileName: ExtractEnglishCapacity(comp, level),
+                        docType: mappedDocType,
+                        fileName: englishCapacity,
                         issueDate: issue,
                         expiryDate: expiry,
                         rawItemJson: comp.GetRawText(),
@@ -178,14 +184,14 @@ namespace FarosAPI.WebApi.Services
                 }
             }
 
-            // 3. ÖNCELİK: Cüzdan (Seaman's Book)
+            // 3. ÖNCELİK: Cüzdan (Seaman's Book) — DOC_TYPE_CREW standardı: SEAMANS_BOOK
             if (walletEl.ValueKind == JsonValueKind.Object)
             {
                 var wNo = GetString(walletEl, "number") ?? walletNumber;
                 var status = GetString(walletEl, "statusId");
 
                 UpsertDoc(
-                    docType: "SEAMAN_BOOK",
+                    docType: "SEAMANS_BOOK",
                     fileName: "Seaman's Book",
                     issueDate: ParseTrDate(GetString(walletEl, "dateOfIssue")),
                     expiryDate: ParseTrDate(GetString(walletEl, "dateOfExpiry")),
@@ -234,6 +240,49 @@ namespace FarosAPI.WebApi.Services
                 UpdatedCount = updated,
                 TotalDocuments = existingDocs.Count
             };
+        }
+
+        private static string ResolveDocTypeFromStcw(string? stcwRule, string? internationalName, string fallback)
+        {
+            var rule = (stcwRule ?? string.Empty).ToUpperInvariant();
+            var name = (internationalName ?? string.Empty).ToUpperInvariant();
+
+            // 1. Güverte & Makine Yeterlik / Tayfa (CoP)
+            if (rule.Contains("II/5") || name.Contains("ABLE SEAFARER DECK")) return "COP_AB_DECK";
+            if (rule.Contains("III/5") || name.Contains("ABLE SEAFARER ENGINE")) return "COP_AB_ENGINE";
+            if (rule.Contains("II/4") || name.Contains("NAVIGATIONAL WATCHKEEPING")) return "COP_RFPNW";
+            if (rule.Contains("III/4") || name.Contains("ENGINEERING WATCH")) return "COP_RFPEW";
+
+            // 2. GMDSS
+            if (rule.Contains("IV/2") || name.Contains("GMDSS")) return "GMDSS_GOC";
+
+            // 3. Güvenlik (STCW VI/5 & VI/6)
+            if (rule.Contains("VI/5") || name.Contains("SHIP SECURITY OFFICER")) return "SSO";
+            if (rule.Contains("VI/6, PAR. 4") || rule.Contains("VI/6, PAR. 6") || name.Contains("DESIGNATED SECURITY DUTIES")) return "DSD";
+            if (rule.Contains("VI/6, PAR. 1") || name.Contains("SECURITY AWARENESS")) return "PSA";
+
+            // 4. Temel & İleri Emniyet (STCW VI/1 – VI/4)
+            if (rule.Contains("VI/1") || name.Contains("ELEMENTARY FIRST AID") || name.Contains("FIRE PREVENTION") || name.Contains("PERSONAL SAFETY") || name.Contains("PERSONAL SURVIVAL")) return "BST";
+            if (rule.Contains("VI/2, PAR. 2") || name.Contains("FAST RESCUE")) return "FRB";
+            if (rule.Contains("VI/2") || name.Contains("SURVIVAL CRAFT")) return "PSCRB";
+            if (rule.Contains("VI/3") || name.Contains("ADVANCED FIRE FIGHTING")) return "AFF";
+            if (rule.Contains("VI/4, PAR. 1") || name.Contains("MEDICAL FIRST AID")) return "MFA";
+            if (rule.Contains("VI/4, PAR. 2") || name.Contains("MEDICAL CARE")) return "MECA";
+
+            // 5. Tanker (STCW V/1)
+            if (rule.Contains("V/1-1") && name.Contains("BASIC")) return "TANKER_BT_OC";
+            if (rule.Contains("V/1-1") && name.Contains("ADVANCED") && name.Contains("OIL")) return "TANKER_AT_OIL";
+            if (rule.Contains("V/1-1") && name.Contains("ADVANCED") && name.Contains("CHEMICAL")) return "TANKER_AT_CHEM";
+            if (rule.Contains("V/1-2") && name.Contains("BASIC")) return "TANKER_BT_GAS";
+            if (rule.Contains("V/1-2") && name.Contains("ADVANCED")) return "TANKER_AT_GAS";
+
+            // 6. Özel / MLC
+            if (rule.Contains("3.2") || name.Contains("COOK")) return "COOK_CERT";
+            if (rule.Contains("V/4") || name.Contains("POLAR")) return "POLAR_CODE";
+            if (name.Contains("ECDIS")) return "ECDIS";
+            if (name.Contains("HIGH VOLTAGE")) return "HIGH_VOLTAGE";
+
+            return fallback;
         }
 
         private static string ExtractEnglishCapacity(JsonElement comp, string fallbackLevel)
