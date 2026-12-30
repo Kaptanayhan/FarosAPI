@@ -21,6 +21,40 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT.Controllers
         private readonly IObjectSpaceFactory _objectSpaceFactory;
         private readonly IWebHostEnvironment _env;
 
+        // 1. Alias (yazım farkı) haritası — emniyet kemeri olarak
+        private static readonly Dictionary<string, string[]> DocAliases = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["SEAMANS_BOOK"] = new[] { "SEAMAN_BOOK", "SEAMANS_BOOK", "CDC" },
+            ["SEAMAN_BOOK"] = new[] { "SEAMAN_BOOK", "SEAMANS_BOOK", "CDC" },
+            ["MEDICAL_CERT"] = new[] { "MEDICAL_CERT", "MEDICAL", "MEDICAL_FITNESS" },
+            ["COP_AB_DECK"] = new[] { "COP_AB_DECK", "AB_DECK" },
+            ["COP_AB_ENGINE"] = new[] { "COP_AB_ENGINE", "AB_ENGINE" },
+            ["COP_RFPNW"] = new[] { "COP_RFPNW", "RFPNW" },
+            ["COP_RFPEW"] = new[] { "COP_RFPEW", "RFPEW" },
+        };
+
+        // 2. STCW / İngilizce isim ipuçları (eski genel COC / STCW kayıtları için fallback)
+        private static readonly Dictionary<string, string[]> StcwHints = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["COP_AB_DECK"] = new[] { "II/5", "ABLE SEAFARER DECK" },
+            ["AB_DECK"] = new[] { "II/5", "ABLE SEAFARER DECK" },
+            ["COP_AB_ENGINE"] = new[] { "III/5", "ABLE SEAFARER ENGINE" },
+            ["COP_RFPNW"] = new[] { "II/4", "NAVIGATIONAL WATCHKEEPING" },
+            ["COP_RFPEW"] = new[] { "III/4", "ENGINEERING WATCH" },
+            ["SSO"] = new[] { "VI/5", "SHIP SECURITY OFFICER" },
+            ["DSD"] = new[] { "VI/6, PAR. 4", "VI/6, PAR. 6", "DESIGNATED SECURITY DUTIES" },
+            ["PSA"] = new[] { "VI/6, PAR. 1", "SECURITY AWARENESS" },
+            ["BST"] = new[] { "VI/1", "ELEMENTARY FIRST AID", "FIRE PREVENTION", "PERSONAL SAFETY", "PERSONAL SURVIVAL" },
+            ["PSCRB"] = new[] { "VI/2", "SURVIVAL CRAFT" },
+            ["AFF"] = new[] { "VI/3", "ADVANCED FIRE FIGHTING" },
+            ["MFA"] = new[] { "VI/4, PAR. 1", "MEDICAL FIRST AID" },
+            ["MECA"] = new[] { "VI/4, PAR. 2", "MEDICAL CARE" },
+            ["COOK_CERT"] = new[] { "3.2", "COOK" },
+            ["TANKER_BT_OC"] = new[] { "V/1-1", "BASIC TRAINING FOR OIL AND CHEMICAL" },
+            ["TANKER_AT_OIL"] = new[] { "V/1-1", "ADVANCED TRAINING FOR OIL" },
+            ["TANKER_AT_CHEM"] = new[] { "V/1-1", "ADVANCED TRAINING FOR CHEMICAL" },
+        };
+
         public EndorsementRequirementsController(
             IObjectSpaceFactory objectSpaceFactory,
             IWebHostEnvironment env)
@@ -30,6 +64,7 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT.Controllers
         }
 
         // 1. Personelin aktif ManagedDocument kayıtları ile EndorsementRequirement.RequiredDocCodesCsv eşleştirmesi
+        //    ve sonucu EndorsementChecklistItem tablosuna kalıcı olarak kaydetme (upsert)
         [HttpPost("{id:guid}/check-requirements")]
         public IActionResult CheckRequirements(Guid id)
         {
@@ -59,6 +94,8 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT.Controllers
                     code,
                     hasRequirement = false,
                     allMatched = false,
+                    totalRequirements = 0,
+                    matchedCount = 0,
                     requiresVerification = false,
                     verificationMethod = "NONE",
                     verificationTarget = (string)null,
@@ -79,18 +116,19 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT.Controllers
                             !d.IsArchived)
                 .ToList();
 
+            var existingChecklist = os.GetObjectsQuery<EndorsementChecklistItem>()
+                .Where(x => x.EndorsementOid == endorsement.Oid)
+                .ToList();
+
             var today = DateTime.UtcNow.Date;
             var items = new List<object>();
             bool allMatched = true;
             int matchedCount = 0;
+            int sortOrder = 1;
 
             foreach (var docCode in requiredCodes)
             {
-                var candidate = docs
-                    .Where(d => string.Equals(d.DocumentType?.Trim(), docCode, StringComparison.OrdinalIgnoreCase))
-                    .OrderByDescending(d => d.ExpiryDate ?? DateTime.MaxValue)
-                    .FirstOrDefault();
-
+                var candidate = FindBestDocument(docs, docCode);
                 bool matched = false;
                 string reason = "Missing";
 
@@ -111,17 +149,45 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT.Controllers
                 if (!matched)
                     allMatched = false;
 
+                var row = existingChecklist.FirstOrDefault(x =>
+                    !x.IsManual &&
+                    string.Equals(x.DocTypeCode, docCode, StringComparison.OrdinalIgnoreCase));
+
+                if (row == null)
+                {
+                    row = os.CreateObject<EndorsementChecklistItem>();
+                    row.EndorsementOid = endorsement.Oid;
+                    row.DocTypeCode = docCode;
+                    row.IsManual = false;
+                    existingChecklist.Add(row);
+                }
+
+                row.DisplayName = candidate?.OriginalFileName ?? docCode;
+                row.Matched = matched;
+                row.Reason = reason;
+                row.MatchedDocumentOid = candidate?.Oid;
+                row.DocumentNumber = candidate?.DocumentNumber;
+                row.ExpiryDate = candidate?.ExpiryDate;
+                row.DriveFileUrl = candidate?.DriveFileUrl;
+                row.SortOrder = sortOrder++;
+
                 items.Add(new
                 {
-                    docTypeCode = docCode,
-                    matched,
-                    reason,
-                    matchedDocumentOid = candidate?.Oid,
-                    documentNumber = candidate?.DocumentNumber,
-                    expiryDate = candidate?.ExpiryDate,
-                    driveFileUrl = candidate?.DriveFileUrl
+                    oid = row.Oid,
+                    docTypeCode = row.DocTypeCode,
+                    displayName = row.DisplayName,
+                    matched = row.Matched,
+                    reason = row.Reason,
+                    matchedDocumentOid = row.MatchedDocumentOid,
+                    documentNumber = row.DocumentNumber,
+                    expiryDate = row.ExpiryDate,
+                    driveFileUrl = row.DriveFileUrl,
+                    isManual = row.IsManual,
+                    sortOrder = row.SortOrder
                 });
             }
+
+            os.CommitChanges();
 
             return Ok(new
             {
@@ -251,6 +317,42 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT.Controllers
             os.CommitChanges();
 
             return Ok(new { success = true, createdCount, updatedCount, totalPresets = wrapper.Items.Count });
+        }
+
+        private static ManagedDocument FindBestDocument(List<ManagedDocument> docs, string docCode)
+        {
+            // A) Birebir DocumentType veya Alias eşleşmesi
+            var acceptedTypes = DocAliases.TryGetValue(docCode, out var aliases)
+                ? aliases
+                : new[] { docCode };
+
+            var exact = docs
+                .Where(d => acceptedTypes.Any(a =>
+                    string.Equals(d.DocumentType?.Trim(), a, StringComparison.OrdinalIgnoreCase)))
+                .OrderByDescending(d => d.ExpiryDate ?? DateTime.MaxValue)
+                .FirstOrDefault();
+
+            if (exact != null) return exact;
+
+            // B) UAB'den genel COC / STCW geldiyse STCW kuralı veya İngilizce isimle yakala
+            if (StcwHints.TryGetValue(docCode, out var hints))
+            {
+                var byStcw = docs
+                    .Where(d =>
+                    {
+                        var desc = d.Description ?? "";
+                        var name = d.OriginalFileName ?? "";
+                        return hints.Any(h =>
+                            desc.Contains(h, StringComparison.OrdinalIgnoreCase) ||
+                            name.Contains(h, StringComparison.OrdinalIgnoreCase));
+                    })
+                    .OrderByDescending(d => d.ExpiryDate ?? DateTime.MaxValue)
+                    .FirstOrDefault();
+
+                if (byStcw != null) return byStcw;
+            }
+
+            return null;
         }
     }
 

@@ -10,6 +10,7 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT
             options.BusinessObject<Endorsement>();
             options.BusinessObject<EndorsementType>();
             options.BusinessObject<EndorsementRequirement>();
+            options.BusinessObject<EndorsementChecklistItem>();
             return options;
         }
     }
