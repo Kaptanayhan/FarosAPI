@@ -1,0 +1,243 @@
+﻿{
+  "version": 1,
+  "items": [
+    {
+      "code": "COC_MASTER",
+      "name": "Master (Kaptan) — Unlimited / <3000 GT / <500 GT",
+      "stcwRule": "Reg. II/2, II/3",
+      "baseDocument": "Asıl CoC (Kaptan)"
+    },
+    {
+      "code": "COC_CHOFF",
+      "name": "Chief Mate (1. Zabit) — Unlimited / <3000 GT",
+      "stcwRule": "Reg. II/2",
+      "baseDocument": "Asıl CoC (1. Zabit)"
+    },
+    {
+      "code": "COC_OOW",
+      "name": "Officer in Charge of a Navigational Watch (Vardiya Zabiti)",
+      "stcwRule": "Reg. II/1",
+      "baseDocument": "Asıl CoC (OOW / Güverte Zabiti)"
+    },
+    {
+      "code": "COC_CHENG",
+      "name": "Chief Engineer (Baş Mühendis) — Unlimited / <3000 kW",
+      "stcwRule": "Reg. III/2, III/3",
+      "baseDocument": "Asıl CoC (Baş Mühendis)"
+    },
+    {
+      "code": "COC_2ENG",
+      "name": "Second Engineer (2. Mühendis) — Unlimited / <3000 kW",
+      "stcwRule": "Reg. III/2, III/3",
+      "baseDocument": "Asıl CoC (2. Mühendis)"
+    },
+    {
+      "code": "COC_OOWE",
+      "name": "Officer in Charge of an Engineering Watch (Makine Zabiti)",
+      "stcwRule": "Reg. III/1",
+      "baseDocument": "Asıl CoC (EOOW / Makine Zabiti)"
+    },
+    {
+      "code": "COC_ETO",
+      "name": "Electro-Technical Officer (Elektro-Teknik Zabiti)",
+      "stcwRule": "Reg. III/6",
+      "baseDocument": "Asıl CoC (ETO)"
+    },
+    {
+      "code": "GMDSS_GOC",
+      "name": "GMDSS General Operator's Certificate (GOC)",
+      "stcwRule": "Reg. IV/2",
+      "baseDocument": "Asıl GMDSS GOC"
+    },
+    {
+      "code": "GMDSS_ROC",
+      "name": "GMDSS Restricted Operator's Certificate (ROC)",
+      "stcwRule": "Reg. IV/2",
+      "baseDocument": "Asıl GMDSS ROC"
+    },
+
+    {
+      "code": "OIL_BASIC",
+      "name": "Basic Training for Oil & Chemical Tanker Cargo Ops",
+      "stcwRule": "Reg. V/1-1, para. 2",
+      "baseDocument": "Oil & Chemical Basic CoP"
+    },
+    {
+      "code": "OIL_ADV",
+      "name": "Advanced Training for Oil Tanker Cargo Ops",
+      "stcwRule": "Reg. V/1-1, para. 4",
+      "baseDocument": "Oil Tanker Advanced CoP"
+    },
+    {
+      "code": "CHEM_ADV",
+      "name": "Advanced Training for Chemical Tanker Cargo Ops",
+      "stcwRule": "Reg. V/1-1, para. 6",
+      "baseDocument": "Chemical Tanker Advanced CoP"
+    },
+    {
+      "code": "GAS_BASIC",
+      "name": "Basic Training for Liquefied Gas Tanker Cargo Ops",
+      "stcwRule": "Reg. V/1-2, para. 2",
+      "baseDocument": "Gas Tanker Basic CoP"
+    },
+    {
+      "code": "GAS_ADV",
+      "name": "Advanced Training for Liquefied Gas Tanker Cargo Ops",
+      "stcwRule": "Reg. V/1-2, para. 4",
+      "baseDocument": "Gas Tanker Advanced CoP"
+    },
+    {
+      "code": "IGF_BASIC",
+      "name": "Basic Training for Ships Subject to IGF Code",
+      "stcwRule": "Reg. V/3, para. 4",
+      "baseDocument": "IGF Basic CoP"
+    },
+    {
+      "code": "IGF_ADV",
+      "name": "Advanced Training for Ships Subject to IGF Code",
+      "stcwRule": "Reg. V/3, para. 7",
+      "baseDocument": "IGF Advanced CoP"
+    },
+    {
+      "code": "POLAR_BASIC",
+      "name": "Basic Training for Ships Operating in Polar Waters",
+      "stcwRule": "Reg. V/4, para. 2",
+      "baseDocument": "Polar Code Basic CoP"
+    },
+    {
+      "code": "POLAR_ADV",
+      "name": "Advanced Training for Ships Operating in Polar Waters",
+      "stcwRule": "Reg. V/4, para. 4",
+      "baseDocument": "Polar Code Advanced CoP"
+    },
+    {
+      "code": "PASS_CROWD",
+      "name": "Crowd Management / Crisis Management & Human Behaviour",
+      "stcwRule": "Reg. V/2, para. 6 & 7",
+      "baseDocument": "Passenger Ship CoP"
+    },
+
+    {
+      "code": "SSO",
+      "name": "Ship Security Officer (Gemi Güvenlik Zabiti)",
+      "stcwRule": "Reg. VI/5",
+      "baseDocument": "SSO CoP"
+    },
+    {
+      "code": "DSD",
+      "name": "Designated Security Duties (Belirlenmiş Güvenlik Görevleri)",
+      "stcwRule": "Reg. VI/6, para. 4",
+      "baseDocument": "DSD CoP"
+    },
+    {
+      "code": "SSA",
+      "name": "Security Awareness (Güvenlik Farkındalık)",
+      "stcwRule": "Reg. VI/6, para. 1",
+      "baseDocument": "Security Awareness CoP"
+    },
+
+    {
+      "code": "BST",
+      "name": "Basic Safety Training (PST, FPFF, EFA, PSSR)",
+      "stcwRule": "Reg. VI/1",
+      "baseDocument": "Basic Safety Training CoP"
+    },
+    {
+      "code": "PSCRB",
+      "name": "Proficiency in Survival Craft & Rescue Boats",
+      "stcwRule": "Reg. VI/2, para. 1",
+      "baseDocument": "PSCRB CoP"
+    },
+    {
+      "code": "FRB",
+      "name": "Proficiency in Fast Rescue Boats",
+      "stcwRule": "Reg. VI/2, para. 2",
+      "baseDocument": "Fast Rescue Boats CoP"
+    },
+    {
+      "code": "AFF",
+      "name": "Advanced Fire Fighting",
+      "stcwRule": "Reg. VI/3",
+      "baseDocument": "Advanced Fire Fighting CoP"
+    },
+    {
+      "code": "MFA",
+      "name": "Medical First Aid",
+      "stcwRule": "Reg. VI/4, para. 1",
+      "baseDocument": "Medical First Aid CoP"
+    },
+    {
+      "code": "MC",
+      "name": "Medical Care On Board",
+      "stcwRule": "Reg. VI/4, para. 2",
+      "baseDocument": "Medical Care CoP"
+    },
+
+    {
+      "code": "RFPNW",
+      "name": "Rating Forming Part of a Navigational Watch",
+      "stcwRule": "Reg. II/4",
+      "baseDocument": "Watchkeeping Deck Rating CoP"
+    },
+    {
+      "code": "AB_DECK",
+      "name": "Able Seafarer Deck (Usta Gemici)",
+      "stcwRule": "Reg. II/5",
+      "baseDocument": "AB Deck CoP"
+    },
+    {
+      "code": "RFPEW",
+      "name": "Rating Forming Part of an Engineering Watch",
+      "stcwRule": "Reg. III/4",
+      "baseDocument": "Watchkeeping Engine Rating CoP"
+    },
+    {
+      "code": "AB_ENGINE",
+      "name": "Able Seafarer Engine (Usta Yağcı/Makineci)",
+      "stcwRule": "Reg. III/5",
+      "baseDocument": "AB Engine CoP"
+    },
+    {
+      "code": "ETR",
+      "name": "Electro-Technical Rating",
+      "stcwRule": "Reg. III/7",
+      "baseDocument": "ETR CoP"
+    },
+    {
+      "code": "SHIP_COOK",
+      "name": "Ship's Cook Certificate (Gemi Aşçısı)",
+      "stcwRule": "MLC Reg. 3.2",
+      "baseDocument": "Aşçı Sertifikası"
+    },
+    {
+      "code": "ECDIS",
+      "name": "Electronic Chart Display & Information System (ECDIS)",
+      "stcwRule": "Reg. II/1, II/2 (B-I/12)",
+      "baseDocument": "ECDIS Kurs Sertifikası"
+    },
+    {
+      "code": "BRM",
+      "name": "Bridge Resource Management (BRM / BTM)",
+      "stcwRule": "Table A-II/1",
+      "baseDocument": "BRM Kurs Sertifikası"
+    },
+    {
+      "code": "ERM",
+      "name": "Engine-Room Resource Management (ERM)",
+      "stcwRule": "Table A-III/1",
+      "baseDocument": "ERM Kurs Sertifikası"
+    },
+    {
+      "code": "HV",
+      "name": "High Voltage Training (>1000V)",
+      "stcwRule": "Table A-III/1, A-III/2, A-III/6",
+      "baseDocument": "High Voltage Sertifikası"
+    },
+    {
+      "code": "CDC",
+      "name": "Seaman's Book (Gemi Adamı Cüzdanı)",
+      "stcwRule": "ILC / Flag Rule",
+      "baseDocument": "Pasaport & Sağlık Raporu"
+    }
+  ]
+}

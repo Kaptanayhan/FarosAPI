@@ -7,7 +7,8 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT
     {
         public static WebApiOptions AddEndorsementModule(this WebApiOptions options)
         {
-            options.BusinessObject<Endorsement>();
+            options.BusinessObject<EndorsementType>();
+            options.BusinessObject<EndorsementRequirement>();
             return options;
         }
     }
