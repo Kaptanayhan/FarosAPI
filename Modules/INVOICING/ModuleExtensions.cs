@@ -9,6 +9,7 @@ namespace FarosAPI.WebApi.Modules.INVOICING
         {
             options.BusinessObject<InvoiceLine>();
             options.BusinessObject<InvoiceLineItem>();
+            options.BusinessObject<InvoiceLineRule>();
         }
     }
 }

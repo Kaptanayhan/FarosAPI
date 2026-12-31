@@ -170,6 +170,6 @@ namespace FarosAPI.WebApi.Modules.INVOICING.Entities
 
         // Alt kalemlerin otomatik toplamı (NonPersistent — her zaman güncel)
         [NonPersistent]
-        public decimal NetTotalAmount => Items.Sum(x => x.Quantity * x.UnitPrice);
+        public decimal NetTotalAmount => Items.Sum(x => x.LineTotal);
     }
 }
