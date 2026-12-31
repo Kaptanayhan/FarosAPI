@@ -7,6 +7,7 @@ using DevExpress.ExpressApp;
 using DevExpress.ExpressApp.Core;
 using FarosAPI.WebApi.BusinessObjects;
 using FarosAPI.WebApi.Modules.ENDORSEMENT.Entities;
+using FarosAPI.WebApi.Modules.ENDORSEMENT.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
@@ -186,6 +187,9 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT.Controllers
                     sortOrder = row.SortOrder
                 });
             }
+
+            // Engine: Stepper / Status otomatik güncellemesi (ileri aşamadakileri geri çekmez)
+            EndorsementLifecycleEngine.OnRequirementsChecked(endorsement, allMatched, items.Count);
 
             os.CommitChanges();
 

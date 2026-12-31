@@ -7,6 +7,8 @@ using System.Threading.Tasks;
 using DevExpress.ExpressApp;
 using FarosAPI.WebApi.BusinessObjects;
 using FarosAPI.WebApi.BusinessObjects.Attributes;
+using FarosAPI.WebApi.Modules.ENDORSEMENT.Entities;
+using FarosAPI.WebApi.Modules.ENDORSEMENT.Services;
 using FarosAPI.WebApi.Services.Google;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -87,6 +89,14 @@ namespace FarosAPI.WebApi.Controllers
                     issueDate: req.IssueDate,
                     expiryDate: req.ExpiryDate,
                     ct: ct);
+
+                // Engine: Endorsement belgesi (END_APPLICATION, END_CRA, END_FT) yüklendiyse tarih ve Status/Stepper otomatik güncellensin
+                if (string.Equals(entityName, "Endorsement", StringComparison.OrdinalIgnoreCase))
+                {
+                    using var endOs = _objectSpaceFactory.CreateObjectSpace(typeof(Endorsement));
+                    EndorsementLifecycleEngine.OnDocumentUploaded(endOs, entityOid, doc);
+                    endOs.CommitChanges();
+                }
 
                 return Ok(new
                 {
