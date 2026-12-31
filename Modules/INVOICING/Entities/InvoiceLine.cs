@@ -169,7 +169,6 @@ namespace FarosAPI.WebApi.Modules.INVOICING.Entities
         public XPCollection<InvoiceLineItem> Items => GetCollection<InvoiceLineItem>(nameof(Items));
 
         // Alt kalemlerin otomatik toplamı (NonPersistent — her zaman güncel)
-        [NonPersistent]
         public decimal NetTotalAmount => Items.Sum(x => x.LineTotal);
     }
 }

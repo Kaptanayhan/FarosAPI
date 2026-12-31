@@ -92,7 +92,6 @@ namespace FarosAPI.WebApi.Modules.INVOICING.Entities
             set => SetPropertyValue(nameof(UnitPrice), ref _unitPrice, value);
         }
 
-        [NonPersistent]
         public decimal LineTotal => ItemKind == InvoiceLineItemKind.Discount
             ? -Math.Abs(Quantity * UnitPrice)
             : Quantity * UnitPrice;

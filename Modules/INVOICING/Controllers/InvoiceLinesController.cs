@@ -6,6 +6,7 @@ using DevExpress.ExpressApp.Core;
 using FarosAPI.WebApi.Modules.INVOICING.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+#nullable enable
 
 namespace FarosAPI.WebApi.Modules.INVOICING.Controllers
 {

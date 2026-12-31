@@ -53,6 +53,7 @@ public class Startup {
         services.AddTransient<Common.Services.LookupPresetSyncService>();
         services.AddScoped<DocumentUploadService>();
         services.AddHttpClient<UabVerificationService>()
+
     .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
     {
         CookieContainer = new CookieContainer(),

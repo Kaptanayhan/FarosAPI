@@ -74,10 +74,14 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT.Controllers
             if (endorsement == null)
                 return NotFound("Endorsement kaydı bulunamadı.");
 
-            var flagCode = string.IsNullOrWhiteSpace(endorsement.FlagCode)
-                ? "GEN"
-                : endorsement.FlagCode.Trim().ToUpperInvariant();
+            if (endorsement.Application == null)
+                return BadRequest("Endorsement bir EndorsementApplication kaydına bağlı değil.");
 
+            var flagCode = string.IsNullOrWhiteSpace(endorsement.Application.FlagCode)
+                ? "GEN"
+                : endorsement.Application.FlagCode.Trim().ToUpperInvariant();
+
+            var crewOid = endorsement.Application.CrewOid;
             var code = endorsement.EndorsementTypeCode?.Trim().ToUpperInvariant() ?? "";
 
             // Önce bayrağa özel kuralı bul; yoksa GEN fallback
@@ -113,7 +117,7 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT.Controllers
 
             var docs = os.GetObjectsQuery<ManagedDocument>()
                 .Where(d => d.OwnerEntityName == "Crew" &&
-                            d.OwnerOid == endorsement.CrewOid &&
+                            d.OwnerOid == crewOid &&
                             !d.IsArchived)
                 .ToList();
 

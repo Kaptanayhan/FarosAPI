@@ -6,6 +6,7 @@ using FarosAPI.WebApi.Common.Entities;
 using FarosAPI.WebApi.Modules.WORKORDER.Entities;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+#nullable enable
 
 namespace FarosAPI.WebApi.Modules.WORKORDER.Controllers
 {

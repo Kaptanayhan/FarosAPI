@@ -60,7 +60,6 @@
     <Folder Include="Modules\CERTIFICATES\Engines\" />
     <Folder Include="Modules\ENDORSEMENT\Dtos\" />
     <Folder Include="Modules\ENDORSEMENT\Engines\" />
-    <Folder Include="Modules\ENDORSEMENT\Services\" />
     <Folder Include="Modules\INVOICING\Dtos\" />
     <Folder Include="Modules\INVOICING\Engines\" />
     <Folder Include="Modules\INVOICING\Services\" />

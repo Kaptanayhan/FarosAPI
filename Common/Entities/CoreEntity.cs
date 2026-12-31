@@ -46,7 +46,7 @@ namespace FarosAPI.WebApi.Common.Entities
         }
 
         private bool _isDeleted;
-        public bool IsDeleted
+        public new bool IsDeleted
         {
             get => _isDeleted;
             set => SetPropertyValue(nameof(IsDeleted), ref _isDeleted, value);

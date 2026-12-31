@@ -8,8 +8,39 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT.Services
     public static class EndorsementLifecycleEngine
     {
         /// <summary>
-        /// Endorsement'a özel bir belge (END_APPLICATION, END_CRA, END_FT) yüklendiğinde
-        /// veya güncellendiğinde Endorsement tarihlerini ve Status/Stepper adımını otomatik ilerletir.
+        /// Ana taşıyıcıya (EndorsementApplication) ortak END_APPLICATION PDF yüklendiğinde
+        /// bağlı tüm Endorsement kayıtlarını aynı anda Applied durumuna geçirir.
+        /// </summary>
+        public static void OnApplicationDocumentUploaded(IObjectSpace os, Guid applicationOid, ManagedDocument doc)
+        {
+            if (doc == null)
+                return;
+
+            var app = os.GetObjectByKey<EndorsementApplication>(applicationOid);
+            if (app == null)
+                return;
+
+            app.ApplicationDocumentOid = doc.Oid;
+            app.AppliedDate ??= doc.IssueDate ?? DateTime.UtcNow.Date;
+            if (!string.IsNullOrWhiteSpace(doc.DocumentNumber) && string.IsNullOrWhiteSpace(app.ApplicationNo))
+                app.ApplicationNo = doc.DocumentNumber;
+
+            app.Status = EndorsementApplicationStatus.Applied;
+
+            foreach (var endorsement in app.Endorsements)
+            {
+                if (endorsement.Status == EndorsementStatus.MissingDocuments ||
+                    endorsement.Status == EndorsementStatus.DocumentsReady)
+                {
+                    endorsement.Status = EndorsementStatus.Applied;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Endorsement'a özel belge (END_CRA, END_FT) yüklendiğinde
+        /// ilgili Endorsement tarihlerini ve Status/Stepper adımını otomatik ilerletir.
+        /// (Eski tekil END_APPLICATION çağrıları gelirse Application üzerinden günceller.)
         /// </summary>
         public static void OnDocumentUploaded(IObjectSpace os, Guid endorsementOid, ManagedDocument doc)
         {
@@ -25,12 +56,12 @@ namespace FarosAPI.WebApi.Modules.ENDORSEMENT.Services
             switch (type)
             {
                 case "END_APPLICATION":
-                    endorsement.AppliedDate ??= doc.IssueDate ?? DateTime.UtcNow.Date;
-                    if (!string.IsNullOrWhiteSpace(doc.DocumentNumber) && string.IsNullOrWhiteSpace(endorsement.ApplicationNo))
-                        endorsement.ApplicationNo = doc.DocumentNumber;
-
-                    if (endorsement.Status == EndorsementStatus.MissingDocuments ||
-                        endorsement.Status == EndorsementStatus.DocumentsReady)
+                    if (endorsement.Application != null)
+                    {
+                        OnApplicationDocumentUploaded(os, endorsement.Application.Oid, doc);
+                    }
+                    else if (endorsement.Status == EndorsementStatus.MissingDocuments ||
+                             endorsement.Status == EndorsementStatus.DocumentsReady)
                     {
                         endorsement.Status = EndorsementStatus.Applied;
                     }
