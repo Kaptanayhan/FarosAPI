@@ -4,6 +4,7 @@ using System.Text;
 using DevExpress.Data.Filtering;
 using DevExpress.Xpo;
 using DevExpress.Xpo.Metadata;
+using FarosAPI.WebApi.Common.Attributes;
 using FarosAPI.WebApi.Common.Entities;
 
 namespace FarosAPI.WebApi.Common.Engines
@@ -12,6 +13,7 @@ namespace FarosAPI.WebApi.Common.Engines
     {
         /// <summary>
         /// Yeni kayıtta atomik olarak yeni numara üretir.
+        /// DocumentSequence tablosunda henüz kayıt yoksa sınıfın [RefCodeConfig] attribute'undan otomatik oluşturur.
         /// Mevcut kayıtta sadece DynamicPrefixField veya DynamicSuffixField değiştiyse,
         /// SequenceCore değerine dokunmadan kodu yeniden kurar.
         /// </summary>
@@ -26,6 +28,12 @@ namespace FarosAPI.WebApi.Common.Engines
 
             var seq = lookupUow.FindObject<DocumentSequence>(
                 CriteriaOperator.Parse("TargetTypeName = ? And IsActive = true And IsDeleted = false", targetTypeName));
+
+            // Eğer DB'de henüz ayar yapılmamışsa, [RefCodeConfig] attribute'undan otomatik oluştur
+            if (seq == null)
+            {
+                seq = EnsureSequenceFromAttribute(lookupUow, targetObject.GetType(), targetTypeName);
+            }
 
             if (seq == null || string.IsNullOrWhiteSpace(seq.TargetProperty)) return;
 
@@ -76,13 +84,46 @@ namespace FarosAPI.WebApi.Common.Engines
                 hashStr = GenerateDeterministicHash(rawInput, (int)seq.SecurityHashLength);
             }
 
-            string core = BuildCore(yearStr, formattedNumber, hashStr, seq.YearAfterNumber); 
+            string core = BuildCore(yearStr, formattedNumber, hashStr, seq.YearAfterNumber);
             string prefix = CalculatePrefix(seq, targetObject);
             string suffix = CalculateSuffix(seq, targetObject);
             string generatedCode = BuildFullCode(prefix, core, suffix);
 
             targetObject.SequenceCore = core;
             targetMember.SetValue(targetObject, generatedCode);
+        }
+
+        private static DocumentSequence EnsureSequenceFromAttribute(UnitOfWork uow, Type entityType, string targetTypeName)
+        {
+            var config = RefCodeConfigResolver.GetConfig(entityType);
+            if (config == null) return null;
+
+            // Aynı anda iki istek gelirse ve arada başka biri oluşturduysa tekrar kontrol et
+            var existing = uow.FindObject<DocumentSequence>(
+                CriteriaOperator.Parse("TargetTypeName = ? And IsDeleted = false", targetTypeName));
+            if (existing != null) return existing.IsActive ? existing : null;
+
+            var seq = new DocumentSequence(uow)
+            {
+                SequenceName = $"{targetTypeName} Default Sequence",
+                TargetTypeName = targetTypeName,
+                TargetProperty = RefCodeConfigResolver.TargetPropertyName,
+                PrefixTemplate = config.DefaultPrefixTemplate ?? "",
+                SuffixTemplate = config.DefaultSuffixTemplate ?? "",
+                NumberPadding = config.DefaultNumberPadding > 0 ? config.DefaultNumberPadding : 5,
+                DynamicPrefixField = config.DynamicPrefixField ?? "",
+                DynamicSuffixField = config.DynamicSuffixField ?? "",
+                CurrentNumber = 1,
+                IncludeYear = true,
+                ResetYearly = false,
+                LastResetYear = DateTime.UtcNow.Year,
+                WrapSuffixInParentheses = true,
+                SecurityHashLength = SecurityHashLength.None,
+                IsActive = true
+            };
+
+            uow.CommitChanges();
+            return seq;
         }
 
         private static int ClaimNextNumberAtomic(UnitOfWork uow, Guid sequenceOid, int currentYear)
@@ -165,6 +206,7 @@ WHERE [Oid] = @oid AND [GCRecord] IS NULL;";
 
             return sb.ToString();
         }
+
         private static string BuildFullCode(string prefix, string core, string suffix)
         {
             var sb = new StringBuilder();
